@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', 'Noto Serif KR', Georgia, serif;
+    --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --paper: #fbf7ee;
+    --paper-warm: #f3ead7;
+    --paper-deep: #e7dbc2;
+    --ink: #2a241e;
+    --ink-sub: #6b5e4f;
+    --gold: #9a7b46;
+    --gold-soft: #cbb382;
+    --crimson: #8f3d35;
+    --forest: #1e352b;
+    --line: #d8cab0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background-color: #1c1a16;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 0%, #3d3428 0%, #211e18 55%, #151410 100%);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+  }
+}
+
+.font-story {
+  font-family: var(--font-serif);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.font-hand {
+  font-family: 'Nanum Pen Script', 'Caveat', cursive, sans-serif;
+}
+
+.font-hand-en {
+  font-family: 'Caveat', 'Nanum Pen Script', cursive;
+}
+
+.font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile storybook paper texture */
+.storybook-sheet {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 252, 244, 0.78) 0%, transparent 55%),
+    linear-gradient(90deg, #dfd0b2 0%, #fcf8ee 3.5%, #faf3e4 96%, #eadbc0 100%);
+}
+
+/* Leather book cover finish */
+.leather-binding {
+  background:
+    radial-gradient(ellipse at 55% 22%, rgba(74, 93, 79, 0.45) 0%, transparent 62%),
+    linear-gradient(90deg, #101916 0%, #243830 4%, #11221c 6%, #3f4e3d 7.5%, #1d3229 10%, #1d3128 95%, #12211b 100%);
+}
+
+/* 3D Cover Open Animation */
+.book-perspective {
+  perspective: 1800px;
+}
+
+@keyframes openBookCover {
+  0% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(-88deg) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.animate-cover-open {
+  transform-origin: left center;
+  animation: openBookCover 520ms cubic-bezier(0.42, 0.08, 0.2, 1) forwards;
+}
+
+/* 3D Page Turn Animation for Chapters */
+@keyframes bookPageFlipNext {
+  0% {
+    opacity: 0.2;
+    transform: perspective(1600px) rotateY(-16deg) translateX(10px);
+    filter: brightness(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) translateX(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes bookPageFlipPrev {
+  0% {
+    opacity: 0.2;
+    transform: perspective(1600px) rotateY(16deg) translateX(-10px);
+    filter: brightness(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) translateX(0);
+    filter: brightness(1);
+  }
+}
+
+.animate-page-in {
+  transform-origin: left center;
+  animation: bookPageFlipNext 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-prev {
+  transform-origin: left center;
+  animation: bookPageFlipPrev 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes inkWriteNib {
+  0%, 100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+
+.animate-quill {
+  animation: inkWriteNib 480ms ease-in-out infinite;
+}
+
+@keyframes birdBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-bird-bob {
+  animation: birdBob 520ms steps(2, end) infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-record {
+  animation: spinSlow 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-cover-open,
+  .animate-page-in,
+  .animate-page-prev,
+  .animate-quill,
+  .animate-bird-bob,
+  .animate-spin-record {
+    animation: none !important;
+  }
+}
+
+/* Clean custom scrollbars for lyrics & codex panels */
+.codex-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.codex-scroll::-webkit-scrollbar-track {
+  background: rgba(201, 185, 154, 0.2);
+  border-radius: 999px;
+}
+.codex-scroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 123, 70, 0.45);
+  border-radius: 999px;
+}

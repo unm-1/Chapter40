@@ -1,0 +1,6 @@
+{
+  "name": "악녀님, 40화에서 죽으시는데요?",
+  "description": "《황태자의 눈부신 봄》 원작 40화 생존을 위한 인터랙티브 동화책·게임 설정집 & OST 플레이어",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

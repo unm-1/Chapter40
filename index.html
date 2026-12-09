@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>𝓒𝓱𝓪𝓹𝓽𝓮𝓻 40</title>
+    <meta name="description" content="《황태자의 눈부신 봄》 원작 40화 생존을 위한 인터랙티브 동화책·게임 설정집 & OST 플레이어" />
+    <meta property="og:title" content="𝓒𝓱𝓪𝓹𝓽𝓮𝓻 40" />
+    <meta property="og:description" content="당신은 주인공이 아닙니다. 적어도 원작에서는요. 인터랙티브 설정집 & OST." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- =====================================================================
+         캐릭터별 이미지 4장 설정 (나중에 아래 주소만 넣어서 수정하세요)
+         - 각 캐릭터 옆의 배열 [ "1번 이미지", "2번 이미지", "3번 이미지", "4번 이미지" ] 에
+           이미지 URL을 입력하면 홈페이지에서 4장을 전환해 볼 수 있습니다.
+         - 비어 있는 칸("")은 귀여운 도트 캐릭터로 자동 표시됩니다.
+         ===================================================================== -->
+    <script id="character-gallery-config" type="application/json">
+    {
+      "lucian": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/LU_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "kaiser": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/K_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "leon": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RM_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "elina": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/LW_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "serena": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "npc-leopold": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AR_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-adelaide": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AR_02.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-dietrich": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/DV_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-gabriel": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/GC_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-sylvester": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SV_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-helena": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/HN_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-abel": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AB_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-cassian": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/VT_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-violetta": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/VT_02.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-raphael": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/VT_03.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-mila": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/ML_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-marcel": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/MS_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-edwin": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RB_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-kyle": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RB_02.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-cecilia": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/BE_02.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-oscar": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/BE_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-albrecht": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AE_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-klaus": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/CE_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-lydia": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RE_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-cedric": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SM_01.webp",
+        "",
+        "",
+        ""
+      ],
+      "npc-vivian": [
+        "https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/VM_01.webp",
+        "",
+        "",
+        ""
+      ]
+    }
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
