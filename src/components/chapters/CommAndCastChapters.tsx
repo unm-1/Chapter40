@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight,
@@ -7,10 +7,10 @@ import {
   ChevronRight,
   Feather,
   Gem,
+  HelpCircle,
+  Info,
   Mail,
-  Maximize2,
   ShieldCheck,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -21,14 +21,15 @@ import {
   HOUSE_NPCS,
   type CastId,
   type ChapterId,
-  type HouseInfo,
+  type CharactersTab,
   type HouseKey,
-  type NpcEntry,
 } from '../../data/lore';
+import { NPC_CODEX_GROUPS, type NpcCodexEntry } from '../../data/npcCodex';
 import { HeraldicCrest } from '../HeraldicCrest';
 import { PixelCharacterSprite } from '../PixelCharacterSprite';
 import { ResilientImage } from '../ResilientImage';
 import { ChapterHeader, GreyNote } from './ChapterShared';
+import { RelationshipMapView } from './RelationshipMapView';
 
 export function CommunicationChapter() {
   const featuredBird = BIRDS.find((b) => b.featured) ?? BIRDS[0];
@@ -242,54 +243,127 @@ export function CommunicationChapter() {
 }
 
 interface CharactersChapterProps {
+  activeTab: CharactersTab;
+  onSelectTab: (tab: CharactersTab) => void;
   onSelectPrincipal: (chapter: ChapterId, cast: CastId) => void;
 }
 
-export function CharactersChapter({ onSelectPrincipal }: CharactersChapterProps) {
+const CODEX_BY_ID: Record<string, NpcCodexEntry> = Object.fromEntries(
+  NPC_CODEX_GROUPS.flatMap((g) => g.members.map((m) => [m.id, m]))
+);
+
+function PrincessSilhouette({ large = false }: { large?: boolean }) {
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#f0dfc0]/90 bg-gradient-to-b from-[#253f5e] to-[#132133]">
+      <HelpCircle className={large ? 'w-16 h-16 stroke-[1.5]' : 'w-8 h-8 stroke-[1.6]'} />
+      {large && (
+        <span className="font-code text-[11px] tracking-[0.16em] uppercase text-[#e4cfa2]/80">
+          UNWRITTEN
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function CharactersChapter({
+  activeTab,
+  onSelectTab,
+  onSelectPrincipal,
+}: CharactersChapterProps) {
   const [filterHouse, setFilterHouse] = useState<'all' | HouseKey>('all');
-  const [npcSlotMap, setNpcSlotMap] = useState<Record<string, number>>({});
-  const [lightboxNpc, setLightboxNpc] = useState<{
-    npc: NpcEntry;
-    house: HouseInfo;
-    houseKey: HouseKey;
+  const [activeModal, setActiveModal] = useState<{
+    groupHouse: HouseKey;
+    npcId: string;
   } | null>(null);
+  const [modalSlot, setModalSlot] = useState(0);
 
-  const getNpcSlot = (id: string) => npcSlotMap[id] ?? 0;
-  const setNpcSlot = (id: string, slot: number) =>
-    setNpcSlotMap((prev) => ({ ...prev, [id]: ((slot % 4) + 4) % 4 }));
-
-  useEffect(() => {
-    if (!lightboxNpc) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setLightboxNpc(null);
-      } else if (e.key === 'ArrowLeft') {
-        const cur = npcSlotMap[lightboxNpc.npc.id] ?? 0;
-        setNpcSlot(lightboxNpc.npc.id, cur - 1);
-      } else if (e.key === 'ArrowRight') {
-        const cur = npcSlotMap[lightboxNpc.npc.id] ?? 0;
-        setNpcSlot(lightboxNpc.npc.id, cur + 1);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxNpc, npcSlotMap]);
+  const totalCount = useMemo(
+    () => HOUSE_NPCS.reduce((sum, g) => sum + g.members.length, 0),
+    []
+  );
 
   const visibleGroups =
     filterHouse === 'all'
       ? HOUSE_NPCS
       : HOUSE_NPCS.filter((g) => g.house === filterHouse);
 
+  const openNpcModal = (groupHouse: HouseKey, npcId: string) => {
+    setActiveModal({ groupHouse, npcId });
+    setModalSlot(0);
+  };
+
+  useEffect(() => {
+    if (!activeModal) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModal(null);
+      } else if (e.key === 'ArrowLeft') {
+        setModalSlot((s) => (s + 3) % 4);
+      } else if (e.key === 'ArrowRight') {
+        setModalSlot((s) => (s + 1) % 4);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [activeModal]);
+
   return (
     <div className="space-y-6">
       <ChapterHeader
         folio="07 / DRAMATIS PERSONAE"
         title="CHARACTERS"
-        subtitle="주요 등장인물 · 가문별 인물록 (주역은 상세 프로필 연결)"
+        subtitle="주요 등장인물 · 가문별 인물록 및 인물 관계도"
         icon={<Users className="w-3.5 h-3.5" />}
       />
 
-      {/* Interactive House Filter */}
+      {/* Chapter Sub-Tabs: [인물 목록] [관계도] */}
+      <div
+        role="tablist"
+        aria-label="등장인물 보기 전환"
+        className="grid grid-cols-2 gap-2"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'list'}
+          onClick={() => onSelectTab('list')}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
+            activeTab === 'list'
+              ? 'bg-[#2a241e] text-[#fbf7ee] border-[#2a241e] shadow-sm'
+              : 'bg-white/75 text-[#5b4e40] border-[#d8cab0] hover:bg-[#f1e6d2]'
+          }`}
+        >
+          인물 목록
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'map'}
+          onClick={() => onSelectTab('map')}
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
+            activeTab === 'map'
+              ? 'bg-[#2a241e] text-[#fbf7ee] border-[#2a241e] shadow-sm'
+              : 'bg-white/75 text-[#5b4e40] border-[#d8cab0] hover:bg-[#f1e6d2]'
+          }`}
+        >
+          관계도
+        </button>
+      </div>
+
+      {activeTab === 'map' ? (
+        <RelationshipMapView
+          onSelectPrincipal={onSelectPrincipal}
+          onOpenNpcModal={openNpcModal}
+        />
+      ) : (
+        <div className="space-y-6 animate-page-in">
+          {/* Common Notice Line */}
+          <div className="rounded-xl border border-[#d8cab0] bg-[#faf4e8] px-4 py-3 flex items-start gap-2 text-xs sm:text-sm text-[#4c4237] leading-relaxed">
+            <Info className="w-4 h-4 text-[#8a6a38] shrink-0 mt-0.5" />
+            <p>인물의 외형·성격·말투는 고정이며, 관계가 변해도 인격은 바뀌지 않습니다.</p>
+          </div>
+
+          {/* Interactive House Filter */}
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="가문 필터">
         <button
           type="button"
@@ -302,7 +376,7 @@ export function CharactersChapter({ onSelectPrincipal }: CharactersChapterProps)
               : 'bg-white/70 text-[#5b4e40] border-[#d8cab0] hover:bg-[#f3ead7]'
           }`}
         >
-          전체 가문 (22인)
+          전체 가문 ({totalCount}인)
         </button>
         {HOUSE_NPCS.map((g) => {
           const h = HOUSES.find((item) => item.key === g.house)!;
@@ -375,120 +449,76 @@ export function CharactersChapter({ onSelectPrincipal }: CharactersChapterProps)
                 <div className="grid sm:grid-cols-2 gap-3">
                   {group.members.map((m) => {
                     const slots = getCharacterGallerySlots(m.id, m.image);
-                    const slotIdx = getNpcSlot(m.id);
-                    const currentUrl = slots[slotIdx] || '';
+                    const primaryUrl = slots[0] || '';
+                    const isPrincesses = m.id === 'npc-princesses';
+
+                    const handleCardClick = () => {
+                      if (m.principalId) {
+                        onSelectPrincipal('main-characters', m.principalId);
+                      } else {
+                        openNpcModal(group.house, m.id);
+                      }
+                    };
 
                     return (
-                      <div
+                      <button
                         key={m.id}
-                        className="rounded-xl border border-black/10 bg-white/80 p-3.5 flex gap-3.5 items-start"
+                        type="button"
+                        onClick={handleCardClick}
+                        className="group w-full text-left rounded-xl border border-black/10 bg-white/80 hover:bg-white hover:border-[#9a7b46] hover:shadow-sm p-3.5 flex gap-3.5 items-start transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
                       >
-                        <div className="w-16 sm:w-24 shrink-0 space-y-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setLightboxNpc({ npc: m, house: h, houseKey: group.house })
-                            }
-                            aria-label={`${m.name} ${SLOT_CAPTIONS[slotIdx]} 크게 보기`}
-                            className="group relative block w-full rounded-lg overflow-hidden border border-black/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
-                          >
-                            <ResilientImage
-                              src={currentUrl}
-                              alt={`${m.name} · ${SLOT_CAPTIONS[slotIdx]}`}
-                              initial={m.initial}
-                              sublabel="PORTRAIT"
-                              primaryColor={h.primaryColor}
-                              accentColor={h.accentColor}
-                              aspectClass="aspect-square"
-                              imgClassName="object-cover object-top"
-                              fallbackNode={
+                        <div className="w-16 sm:w-20 shrink-0 rounded-lg overflow-hidden border border-black/10">
+                          <ResilientImage
+                            src={primaryUrl}
+                            alt={m.name}
+                            initial={m.initial}
+                            sublabel="PORTRAIT"
+                            primaryColor={h.primaryColor}
+                            accentColor={h.accentColor}
+                            aspectClass="aspect-square"
+                            imgClassName="object-cover object-top"
+                            fallbackNode={
+                              isPrincesses ? (
+                                <PrincessSilhouette />
+                              ) : (
                                 <PixelCharacterSprite
                                   characterId={m.id}
                                   house={group.house}
-                                  slotIndex={slotIdx}
-                                  className="w-14 h-14 sm:w-20 sm:h-20"
+                                  slotIndex={0}
+                                  className="w-14 h-14 sm:w-18 sm:h-18"
                                 />
-                              }
-                            />
-                            <span className="absolute bottom-1 right-1 z-20 p-1 rounded bg-black/55 text-[#fbf7ee] opacity-75 group-hover:opacity-100 transition-opacity">
-                              <Maximize2 className="w-2.5 h-2.5" />
-                            </span>
-                          </button>
-
-                          <div
-                            className="grid grid-cols-4 gap-1"
-                            role="group"
-                            aria-label={`${m.name} 이미지 4장 선택`}
-                          >
-                            {[0, 1, 2, 3].map((idx) => {
-                              const active = idx === slotIdx;
-                              return (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={() => setNpcSlot(m.id, idx)}
-                                  aria-pressed={active}
-                                  aria-label={`${m.name} ${SLOT_CAPTIONS[idx]}`}
-                                  className={`py-0.5 text-[10px] font-code rounded border transition-colors cursor-pointer ${
-                                    active
-                                      ? 'text-[#fff6e4] font-semibold'
-                                      : 'bg-[#f8f3e8] text-[#5c4f41] border-[#d8cab0] hover:bg-[#efe3cb]'
-                                  }`}
-                                  style={
-                                    active
-                                      ? {
-                                          backgroundColor: h.primaryColor,
-                                          borderColor: h.accentColor,
-                                        }
-                                      : undefined
-                                  }
-                                >
-                                  {idx + 1}
-                                </button>
-                              );
-                            })}
-                          </div>
+                              )
+                            }
+                          />
                         </div>
 
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <h4
-                              className="font-bold text-sm sm:text-base truncate"
+                              className="font-bold text-sm sm:text-base truncate flex items-center gap-1.5"
                               style={{ color: h.primaryColor }}
                             >
-                              {m.name}
+                              <span className="truncate">{m.name}</span>
+                              {m.principalId && (
+                                <span
+                                  aria-label="주역 인물"
+                                  title="주역 인물 · 상세 프로필로 이동"
+                                  className="text-[#c9a259] text-sm leading-none shrink-0"
+                                >
+                                  ✦
+                                </span>
+                              )}
                             </h4>
-                            {m.principalId && (
-                              <Sparkles className="w-3.5 h-3.5 text-[#c9a259] shrink-0" />
-                            )}
+                            <ArrowRight className="w-3.5 h-3.5 text-[#9a7b46] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                           </div>
                           <div className="text-[11px] text-[#6b5e4f] leading-snug">
                             {m.meta}
                           </div>
-                          <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5">
+                          <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5 line-clamp-2">
                             {m.description}
                           </p>
-                          {m.note && (
-                            <div className="pt-1 text-[#5f5345] flex items-start gap-1.5 font-hand text-[18px] leading-snug">
-                              <Feather className="w-3 h-3 shrink-0 mt-1 text-[#8a6a38]" />
-                              <span>{m.note}</span>
-                            </div>
-                          )}
-                          {m.principalId && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onSelectPrincipal('main-characters', m.principalId!)
-                              }
-                              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold hover:underline cursor-pointer"
-                              style={{ color: h.primaryColor }}
-                            >
-                              <span>상세 프로필</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </button>
-                          )}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -504,150 +534,351 @@ export function CharactersChapter({ onSelectPrincipal }: CharactersChapterProps)
           );
         })}
       </div>
+        </div>
+      )}
 
-      {/* NPC 4-Slot Lightbox Modal */}
-      {lightboxNpc &&
+      {/* Unified NPC Detail Modal (Full-Screen Sheet on Mobile, 2-Column on Desktop) */}
+      {activeModal &&
         typeof document !== 'undefined' &&
         createPortal(
           (() => {
-            const { npc, house, houseKey } = lightboxNpc;
+            const group = HOUSE_NPCS.find((g) => g.house === activeModal.groupHouse);
+            if (!group) return null;
+            const house = HOUSES.find((item) => item.key === group.house)!;
+            const modalMembers = group.members.filter((m) => !m.principalId);
+            const currentIdx = modalMembers.findIndex(
+              (m) => m.id === activeModal.npcId
+            );
+            const npc =
+              (currentIdx >= 0 ? modalMembers[currentIdx] : null) ??
+              group.members.find((m) => m.id === activeModal.npcId);
+            if (!npc) return null;
+
+            const codex = CODEX_BY_ID[npc.id];
             const slots = getCharacterGallerySlots(npc.id, npc.image);
-            const slotIdx = getNpcSlot(npc.id);
-            const currentUrl = slots[slotIdx] || '';
+            const currentUrl = slots[modalSlot] || '';
+            const isPrincesses = npc.id === 'npc-princesses';
+
+            const goPrevNpc = () => {
+              if (modalMembers.length <= 1 || currentIdx < 0) return;
+              const prev =
+                modalMembers[(currentIdx + modalMembers.length - 1) % modalMembers.length];
+              setActiveModal({ groupHouse: group.house, npcId: prev.id });
+              setModalSlot(0);
+            };
+
+            const goNextNpc = () => {
+              if (modalMembers.length <= 1 || currentIdx < 0) return;
+              const next = modalMembers[(currentIdx + 1) % modalMembers.length];
+              setActiveModal({ groupHouse: group.house, npcId: next.id });
+              setModalSlot(0);
+            };
 
             return (
               <div
-                className="fixed inset-0 z-50 bg-[#15110d]/85 backdrop-blur-xs flex items-center justify-center p-4"
-                onClick={() => setLightboxNpc(null)}
+                className="fixed inset-0 z-50 bg-[#15110d]/85 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+                onClick={() => setActiveModal(null)}
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${npc.name} 초상화 갤러리`}
+                aria-label={`${npc.name} 상세 도감`}
               >
                 <div
-                  className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl border-2 bg-[#fbf7ee] p-4 sm:p-5 space-y-4 shadow-2xl"
+                  className="w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-4xl rounded-none sm:rounded-2xl border-0 sm:border-2 bg-[#fbf7ee] flex flex-col overflow-hidden shadow-2xl"
                   style={{ borderColor: house.accentColor }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="font-code text-[11px] text-[#7a6b58]">
-                        0{slotIdx + 1} / 04 · {SLOT_CAPTIONS[slotIdx]}
-                      </div>
-                      <h4
-                        className="font-story text-xl sm:text-2xl font-bold truncate"
-                        style={{ color: house.primaryColor }}
-                      >
-                        {npc.name}
-                      </h4>
-                      <p className="text-xs text-[#5d4e3d]">{npc.meta}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setLightboxNpc(null)}
-                      className="p-1.5 rounded-lg border border-[#d8cab0] bg-white/80 hover:bg-[#efe3cb] text-[#2a241e] transition-colors cursor-pointer"
-                      aria-label="닫기"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="relative flex items-center justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setNpcSlot(npc.id, slotIdx - 1)}
-                      className="absolute left-2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/75 text-[#fbf7ee] transition-colors cursor-pointer"
-                      aria-label="이전 이미지"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-
-                    <ResilientImage
-                      src={currentUrl}
-                      alt={`${npc.name} · ${SLOT_CAPTIONS[slotIdx]}`}
-                      initial={npc.initial}
-                      sublabel="PORTRAIT"
-                      primaryColor={house.primaryColor}
-                      accentColor={house.accentColor}
-                      aspectClass="aspect-square"
-                      imgClassName="object-contain"
-                      className="w-full max-w-[340px] rounded-xl border border-black/15"
-                      fallbackNode={
-                        <div className="flex flex-col items-center justify-center gap-2 p-4">
-                          <PixelCharacterSprite
-                            characterId={npc.id}
-                            house={houseKey}
-                            slotIndex={slotIdx}
-                            className="w-44 h-44 sm:w-52 sm:h-52 drop-shadow-lg"
-                          />
-                          <span className="font-code text-[11px] tracking-[0.16em] text-amber-100/80 uppercase">
-                            DOT SPRITE · 0{slotIdx + 1}
-                          </span>
+                  {/* Modal Header */}
+                  <div
+                    className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-[#fff4de] shrink-0"
+                    style={{ backgroundColor: house.primaryColor }}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <HeraldicCrest house={group.house} className="w-6 h-8 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-code opacity-80 truncate">
+                          {group.label}
                         </div>
-                      }
-                    />
+                        <h3 className="font-story text-xl sm:text-2xl font-bold truncate leading-tight">
+                          {npc.name}
+                        </h3>
+                      </div>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setNpcSlot(npc.id, slotIdx + 1)}
-                      className="absolute right-2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/75 text-[#fbf7ee] transition-colors cursor-pointer"
-                      aria-label="다음 이미지"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {modalMembers.length > 1 && (
+                        <div className="flex items-center gap-1 mr-1">
+                          <button
+                            type="button"
+                            onClick={goPrevNpc}
+                            className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition-colors cursor-pointer"
+                            aria-label="같은 가문 이전 인물"
+                            title="이전 인물"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">이전</span>
+                          </button>
+                          <span className="font-code text-[11px] opacity-85 px-1">
+                            {currentIdx + 1}/{modalMembers.length}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={goNextNpc}
+                            className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition-colors cursor-pointer"
+                            aria-label="같은 가문 다음 인물"
+                            title="다음 인물"
+                          >
+                            <span className="hidden sm:inline">다음</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal(null)}
+                        className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[#fff4de] transition-colors cursor-pointer"
+                        aria-label="닫기"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2" role="group" aria-label="4장 썸네일 선택">
-                    {slots.map((url, idx) => {
-                      const active = idx === slotIdx;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setNpcSlot(npc.id, idx)}
-                          aria-pressed={active}
-                          aria-label={SLOT_CAPTIONS[idx]}
-                          className={`relative rounded-lg overflow-hidden border transition-all cursor-pointer ${
-                            active
-                              ? 'ring-2 ring-offset-1 ring-offset-[#fbf7ee]'
-                              : 'border-[#d8cab0] opacity-75 hover:opacity-100'
-                          }`}
-                          style={
-                            active
-                              ? ({
-                                  borderColor: house.primaryColor,
-                                  '--tw-ring-color': house.primaryColor,
-                                } as CSSProperties)
-                              : undefined
-                          }
-                        >
+                  {/* Scrollable Content */}
+                  <div className="flex-1 overflow-y-auto codex-scroll p-4 sm:p-6">
+                    <div className="grid md:grid-cols-[290px_minmax(0,1fr)] gap-5 sm:gap-6 items-start">
+                      {/* Left (Top on Mobile): Large Image + 1~4 Switcher */}
+                      <div className="space-y-2.5 max-w-[320px] w-full mx-auto md:mx-0">
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setModalSlot((s) => (s + 3) % 4)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/75 text-[#fbf7ee] transition-colors cursor-pointer"
+                            aria-label="이전 이미지"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+
                           <ResilientImage
-                            src={url}
-                            alt={`${npc.name} 슬롯 ${idx + 1}`}
+                            src={currentUrl}
+                            alt={`${npc.name} · ${SLOT_CAPTIONS[modalSlot]}`}
                             initial={npc.initial}
+                            sublabel="PORTRAIT"
                             primaryColor={house.primaryColor}
                             accentColor={house.accentColor}
                             aspectClass="aspect-square"
-                            imgClassName="object-cover object-top"
+                            imgClassName="object-contain"
+                            className="w-full rounded-xl border border-black/15"
                             fallbackNode={
-                              <PixelCharacterSprite
-                                characterId={npc.id}
-                                house={houseKey}
-                                slotIndex={idx}
-                                className="w-full h-full"
-                              />
+                              isPrincesses ? (
+                                <PrincessSilhouette large />
+                              ) : (
+                                <div className="flex flex-col items-center justify-center gap-2 p-4">
+                                  <PixelCharacterSprite
+                                    characterId={npc.id}
+                                    house={group.house}
+                                    slotIndex={modalSlot}
+                                    className="w-44 h-44 drop-shadow-lg"
+                                  />
+                                  <span className="font-code text-[11px] tracking-[0.16em] text-amber-100/80 uppercase">
+                                    DOT SPRITE · 0{modalSlot + 1}
+                                  </span>
+                                </div>
+                              )
                             }
                           />
-                          <span className="absolute bottom-0.5 right-0.5 z-20 px-1 rounded bg-black/60 text-[#fbf7ee] text-[10px] font-code">
-                            {idx + 1}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
 
-                  <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed">
-                    {npc.description}
-                  </p>
+                          <button
+                            type="button"
+                            onClick={() => setModalSlot((s) => (s + 1) % 4)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/55 hover:bg-black/75 text-[#fbf7ee] transition-colors cursor-pointer"
+                            aria-label="다음 이미지"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="text-center font-code text-[11px] text-[#7a6b58]">
+                          0{modalSlot + 1} / 04 · {SLOT_CAPTIONS[modalSlot]}
+                        </div>
+
+                        {/* 4-Slot Thumbnail Buttons inside Modal */}
+                        <div
+                          className="grid grid-cols-4 gap-1.5"
+                          role="group"
+                          aria-label={`${npc.name} 이미지 1~4 선택`}
+                        >
+                          {slots.map((url, idx) => {
+                            const active = idx === modalSlot;
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setModalSlot(idx)}
+                                aria-pressed={active}
+                                aria-label={SLOT_CAPTIONS[idx]}
+                                className={`relative rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                                  active
+                                    ? 'ring-2 ring-offset-1 ring-offset-[#fbf7ee]'
+                                    : 'border-[#d8cab0] opacity-75 hover:opacity-100'
+                                }`}
+                                style={
+                                  active
+                                    ? ({
+                                        borderColor: house.primaryColor,
+                                        '--tw-ring-color': house.primaryColor,
+                                      } as CSSProperties)
+                                    : undefined
+                                }
+                              >
+                                <ResilientImage
+                                  src={url}
+                                  alt={`${npc.name} 슬롯 ${idx + 1}`}
+                                  initial={npc.initial}
+                                  primaryColor={house.primaryColor}
+                                  accentColor={house.accentColor}
+                                  aspectClass="aspect-square"
+                                  imgClassName="object-cover object-top"
+                                  fallbackNode={
+                                    isPrincesses ? (
+                                      <PrincessSilhouette />
+                                    ) : (
+                                      <PixelCharacterSprite
+                                        characterId={npc.id}
+                                        house={group.house}
+                                        slotIndex={idx}
+                                        className="w-full h-full"
+                                      />
+                                    )
+                                  }
+                                />
+                                <span className="absolute bottom-0.5 right-0.5 z-20 px-1 rounded bg-black/60 text-[#fbf7ee] text-[10px] font-code">
+                                  {idx + 1}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Right (Bottom on Mobile): Verbatim npcCodex.ts Data */}
+                      <div className="space-y-4 min-w-0">
+                        {codex?.notes ? (
+                          <div className="rounded-xl border border-[#e0d4bc] bg-white/80 p-4 space-y-2.5">
+                            <ul className="space-y-2 text-sm text-[#2a241e] leading-relaxed">
+                              {codex.notes.map((line, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span
+                                    aria-hidden="true"
+                                    className="text-[#9a7b46] font-bold mt-0.5 shrink-0"
+                                  >
+                                    ·
+                                  </span>
+                                  <span>{line}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : codex ? (
+                          <div className="space-y-4">
+                            {/* Age·Height / Role / MBTI */}
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                              {codex.ageHeight && (
+                                <div className="rounded-xl border border-[#e0d4bc] bg-white/80 px-3.5 py-2.5">
+                                  <div className="text-[11px] font-semibold text-[#7a6544]">
+                                    나이·키
+                                  </div>
+                                  <div className="text-sm font-medium text-[#2a241e] mt-0.5">
+                                    {codex.ageHeight}
+                                  </div>
+                                </div>
+                              )}
+                              {codex.role && (
+                                <div className="rounded-xl border border-[#e0d4bc] bg-white/80 px-3.5 py-2.5">
+                                  <div className="text-[11px] font-semibold text-[#7a6544]">
+                                    직책
+                                  </div>
+                                  <div className="text-sm font-medium text-[#2a241e] mt-0.5">
+                                    {codex.role}
+                                  </div>
+                                </div>
+                              )}
+                              {codex.mbti && (
+                                <div className="rounded-xl border border-[#e0d4bc] bg-white/80 px-3.5 py-2.5">
+                                  <div className="text-[11px] font-semibold text-[#7a6544]">
+                                    MBTI
+                                  </div>
+                                  <div className="text-sm font-code font-semibold text-[#2a241e] mt-0.5">
+                                    {codex.mbti}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Appearance / Personality / Speech / Relations */}
+                            <dl className="rounded-xl border border-[#e0d4bc] bg-white/80 divide-y divide-dotted divide-[#e0d4bc] px-4 text-xs sm:text-sm">
+                              {codex.appearance && (
+                                <div className="py-2.5 grid sm:grid-cols-[72px_minmax(0,1fr)] gap-1 sm:gap-2">
+                                  <dt className="text-[11px] sm:text-xs font-semibold text-[#7a6544]">
+                                    외형
+                                  </dt>
+                                  <dd className="text-[#2a241e] leading-relaxed">
+                                    {codex.appearance}
+                                  </dd>
+                                </div>
+                              )}
+                              {codex.personality && (
+                                <div className="py-2.5 grid sm:grid-cols-[72px_minmax(0,1fr)] gap-1 sm:gap-2">
+                                  <dt className="text-[11px] sm:text-xs font-semibold text-[#7a6544]">
+                                    성격
+                                  </dt>
+                                  <dd className="text-[#2a241e] leading-relaxed">
+                                    {codex.personality}
+                                  </dd>
+                                </div>
+                              )}
+                              {codex.speech && (
+                                <div className="py-2.5 grid sm:grid-cols-[72px_minmax(0,1fr)] gap-1 sm:gap-2">
+                                  <dt className="text-[11px] sm:text-xs font-semibold text-[#7a6544]">
+                                    말투
+                                  </dt>
+                                  <dd className="text-[#2a241e] leading-relaxed">
+                                    {codex.speech}
+                                  </dd>
+                                </div>
+                              )}
+                              {codex.relations && (
+                                <div className="py-2.5 grid sm:grid-cols-[72px_minmax(0,1fr)] gap-1 sm:gap-2">
+                                  <dt className="text-[11px] sm:text-xs font-semibold text-[#7a6544]">
+                                    관계
+                                  </dt>
+                                  <dd className="text-[#2a241e] leading-relaxed">
+                                    {codex.relations}
+                                  </dd>
+                                </div>
+                              )}
+                            </dl>
+
+                            {/* Quote Box */}
+                            {codex.quote && (
+                              <div className="rounded-xl bg-[#f5ecdb] border border-[#d8c49e] px-4 py-3 space-y-1">
+                                <div className="text-[11px] font-semibold text-[#8a6a38]">
+                                  예시 대사
+                                </div>
+                                <p className="text-sm sm:text-base text-[#3b2f23] leading-relaxed font-medium">
+                                  {codex.quote}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-[#2a241e] leading-relaxed">
+                            {npc.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             );

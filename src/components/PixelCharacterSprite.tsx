@@ -88,6 +88,16 @@ const CHAR_SPRITES: Record<string, CharSpriteStyle> = {
     outfitTrim: '#f2d99b',
     prop: 'crown',
   },
+  'npc-princesses': {
+    hair: '#eedcb4',
+    hairShade: '#c4ad7c',
+    longHair: true,
+    eye: '#3b689c',
+    skin: '#fbe7da',
+    outfit: '#2d4d73',
+    outfitTrim: '#f2d99b',
+    prop: 'crown',
+  },
   'npc-dietrich': {
     hair: '#4f5866',
     hairShade: '#313742',

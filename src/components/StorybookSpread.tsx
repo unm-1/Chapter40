@@ -13,7 +13,13 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { CHAPTERS, type CastId, type ChapterId } from '../data/lore';
+import {
+  CHAPTERS,
+  type CastId,
+  type ChapterId,
+  type CharactersTab,
+  type GuideTab,
+} from '../data/lore';
 import {
   CommunicationChapter,
   CharactersChapter,
@@ -28,8 +34,12 @@ import { WorldChapter } from './chapters/WorldChapter';
 interface StorybookSpreadProps {
   activeChapter: ChapterId;
   selectedCast: CastId;
+  guideTab: GuideTab;
+  charactersTab: CharactersTab;
   onSelectChapter: (chapter: ChapterId, cast?: CastId) => void;
   onSelectCast: (cast: CastId) => void;
+  onSelectGuideTab: (tab: GuideTab) => void;
+  onSelectCharactersTab: (tab: CharactersTab) => void;
   onCloseBook: () => void;
 }
 
@@ -49,8 +59,12 @@ const CHAPTER_ICONS: Record<ChapterId, typeof BookOpen> = {
 export function StorybookSpread({
   activeChapter,
   selectedCast,
+  guideTab,
+  charactersTab,
   onSelectChapter,
   onSelectCast,
+  onSelectGuideTab,
+  onSelectCharactersTab,
   onCloseBook,
 }: StorybookSpreadProps) {
   const currentIdx = CHAPTERS.findIndex((c) => c.id === activeChapter);
@@ -93,9 +107,9 @@ export function StorybookSpread({
 
       {/* Storybook Double-Leaf Container */}
       <div className="rounded-2xl border border-[#9a7b46]/70 bg-[#e7d9bc] p-1 sm:p-2 shadow-[0_20px_50px_rgba(0,0,0,0.45)] book-perspective">
-        <div className="rounded-xl overflow-hidden grid lg:grid-cols-[248px_minmax(0,1fr)] bg-[#f7efe0]">
+        <div className="rounded-xl overflow-x-clip grid lg:grid-cols-[248px_minmax(0,1fr)] bg-[#f7efe0]">
           {/* Left Index Leaf (Fully Visible Grid on Mobile/Tablet + Sidebar on PC) */}
-          <aside className="bg-gradient-to-b from-[#efe3c8] to-[#e7d7b4] border-b lg:border-b-0 lg:border-r border-[#ccb992] p-3 sm:p-4 lg:p-5 flex flex-col justify-between">
+          <aside className="bg-gradient-to-b from-[#efe3c8] to-[#e7d7b4] border-b lg:border-b-0 lg:border-r border-[#ccb992] rounded-t-xl lg:rounded-tr-none lg:rounded-l-xl p-3 sm:p-4 lg:p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-baseline justify-between pb-2.5 mb-2.5 lg:block lg:pb-4 lg:mb-3 border-b border-[#cbb78f]">
                 <div>
@@ -163,7 +177,7 @@ export function StorybookSpread({
           </aside>
 
           {/* Right Reading Leaf */}
-          <main className="storybook-sheet flex flex-col justify-between min-w-0 relative overflow-hidden">
+          <main className="storybook-sheet flex flex-col justify-between min-w-0 relative overflow-x-clip rounded-b-xl lg:rounded-bl-none lg:rounded-r-xl">
             {/* Tactile Spine Fold Shadow */}
             <div
               aria-hidden="true"
@@ -197,10 +211,22 @@ export function StorybookSpread({
               )}
               {activeChapter === 'communication' && <CommunicationChapter />}
               {activeChapter === 'characters' && (
-                <CharactersChapter onSelectPrincipal={onSelectChapter} />
+                <CharactersChapter
+                  activeTab={charactersTab}
+                  onSelectTab={onSelectCharactersTab}
+                  onSelectPrincipal={onSelectChapter}
+                />
               )}
-              {activeChapter === 'starts' && <StartsChapter />}
-              {activeChapter === 'guide' && <GuideChapter />}
+              {activeChapter === 'starts' && (
+                <StartsChapter onNavigate={onSelectChapter} />
+              )}
+              {activeChapter === 'guide' && (
+                <GuideChapter
+                  activeTab={guideTab}
+                  onSelectTab={onSelectGuideTab}
+                  onNavigate={onSelectChapter}
+                />
+              )}
             </div>
 
             {/* Bottom Chapter Turn Footer */}

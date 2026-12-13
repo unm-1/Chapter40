@@ -68,7 +68,7 @@ export function WorldChapter({ onNavigate }: WorldChapterProps) {
       />
 
       <p className="text-sm sm:text-base leading-relaxed text-[#2a241e]">
-        에테리아 대륙의 아르덴 제국. 황실과 대영지를 보유한 귀족 가문들이 정치적 균형을 이루며, 북부대공령 또한 독자적인 군사력을 갖추고 있다. 중세 말에서 근세 유럽풍의 문화, 정략혼과 신분제, 희소한 마법과 태양신 루멘의 신앙이 공존한다.
+        에테리아 대륙의 아르덴 제국. 황실과 대영지를 보유한 귀족 가문들이 정치적 균형을 이루며, 북부대공령 또한 독자적인 군사력을 갖추고 있다. 근세~19세기 유럽풍의 문화, 정략혼과 신분제, 희소한 마법과 태양신 루멘의 신앙이 공존한다.
       </p>
 
       {/* Clean Sub-Navigation Tabs */}

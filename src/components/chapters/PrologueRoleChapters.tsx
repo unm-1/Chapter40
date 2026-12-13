@@ -3,9 +3,13 @@ import {
   AlertTriangle,
   ArrowRight,
   BookMarked,
+  BookOpen,
+  Check,
   CheckCircle2,
   Coins,
+  Copy,
   Crown,
+  Feather,
   HeartHandshake,
   ScrollText,
   Skull,
@@ -92,6 +96,89 @@ const DEFAULT_RECORDS = [
   { label: '약혼', desc: '파혼 거부와 난동.' },
 ];
 
+const FREE_PLAY_BULLETS = [
+  '원작에 없던 인물로 들어갈 수 있습니다. 귀족, 평민, 기사, 하녀, 상인, 신관, 작가가 이름조차 붙여 주지 않은 엑스트라까지 신분과 직업은 자유입니다.',
+  '기존 등장인물을 골라 그 인물로 플레이할 수도 있습니다. 예) 라파엘, 에드윈, 엘리나 등. 황태자의 자매인 황녀 3명은 이름과 외형이 정해져 있지 않아서, 그중 한 명을 골라 직접 만들어 갈 수 있습니다.',
+  '이 세계 원래 인물, 빙의자, 환생자 중에서 고를 수 있습니다.',
+  '원작을 아는지 모르는지 정할 수 있습니다. 원작을 끝까지 읽은 빙의자로도, 아무것도 모르는 원주민으로도 시작할 수 있습니다.',
+  '그레이의 목소리가 들리는지도 정할 수 있습니다. 빙의·환생 배역은 기본으로 들리고, 이 세계 원래 인물은 적어 줘야 들립니다. 목소리가 들리지 않는 배역에서는 그레이가 말을 걸지 않고 서술만 맡습니다.',
+  '원작 주인공들과 꼭 엮일 필요는 없습니다. 세계는 내 배역의 신분에 맞는 일상·사교·직무와 함께 흘러갑니다. 루시안·카이제르와의 관계도 실제로 만나고 쌓은 만큼만 생깁니다.',
+  '성별은 자유이며, 두 주역과 모든 등장인물과의 관계가 열려 있습니다.',
+  '세레나는 따로 등장하는 악녀 NPC로, 원작대로 황태자에게 집착하며 자기 길을 갑니다. 세레나 본인을 고르면 빙의 모드로 진행됩니다.',
+];
+
+const FREE_PLAY_EXAMPLES = [
+  '이름은 엘라, 발렌티아 공작저의 신입 하녀. 원작은 모르지만 그레이 목소리는 들려.',
+  '북부 흑랑기사단의 기사. 원작을 끝까지 읽은 빙의자로 할게.',
+  '몽테르 상단의 견습 통역사. 그레이 목소리는 안 들리는 걸로.',
+];
+
+function copyText(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+
+function fallbackCopy(text: string): boolean {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.className = 'fixed opacity-0 pointer-events-none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function ExampleCopyRow({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    const ok = await copyText(text);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-[#dfd2ba] bg-white/85 px-3.5 py-2.5">
+      <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed">{text}</p>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={`"${text}" 복사`}
+        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors shrink-0 cursor-pointer border ${
+          copied
+            ? 'bg-[#1e352b] text-[#fbf7ee] border-[#1e352b]'
+            : 'bg-[#f4ebd8] text-[#4c3a25] border-[#d3c1a2] hover:bg-[#e8dac0]'
+        }`}
+      >
+        {copied ? (
+          <>
+            <Check className="w-3 h-3" />
+            <span>복사됨</span>
+          </>
+        ) : (
+          <>
+            <Copy className="w-3 h-3" />
+            <span>복사</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export function RoleChapter({ onNavigate }: RoleChapterProps) {
   const [mode, setMode] = useState<'default' | 'free'>('default');
 
@@ -164,13 +251,41 @@ export function RoleChapter({ onNavigate }: RoleChapterProps) {
               mode === 'free' ? 'text-[#dcd0bb]' : 'text-[#6b5e4f]'
             }`}
           >
-            성인 캐릭터의 신분, 성별, 외형, 출신, 종족, 직업, 관계, 시작 시점, 빙의 및 원작·그레이 인지 여부를 선택할 수 있습니다.
+            성인 캐릭터의 신분, 성별, 외형, 출신, 종족(종족은 세계관 기본 설정에 없으므로 유저노트에 직접 설정해 주세요.), 직업, 관계, 시작 시점, 빙의 및 원작·그레이 인지 여부를 선택할 수 있습니다.
           </p>
         </button>
       </div>
 
       {mode === 'default' ? (
         <div className="space-y-6 animate-page-in">
+          {/* Start Situation Summary */}
+          <div className="rounded-xl border-2 border-[#c9b489] bg-[#fffaf0] p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e3d7bf] pb-2.5">
+              <div>
+                <div className="text-[11px] font-code tracking-wider text-[#8a6a38] font-semibold">
+                  START SITUATION · 1화 · 악녀님, 당첨입니다.
+                </div>
+                <div className="text-xs text-[#6b5e4f] mt-0.5">
+                  황력 728.01.10(화) · 08:00 · 발렌티아 공작저 침실
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('prologue')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#c9b489] bg-white/80 text-xs font-semibold text-[#5b4326] hover:bg-[#f3ead7] transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>프롤로그 전문 보기</span>
+              </button>
+            </div>
+            <p className="text-sm text-[#2a241e] leading-relaxed">
+              낯선 침실에서 눈을 뜬 당신. 정체불명의 내레이터 그레이가 원작과 40화의 운명을 알려 준다. 루루는 쪽지를 잃어버리고 은제 티스푼을 물고 돌아온다. 밀라는 가족의 아침 식사와 황태자에게 보냈던 반송 서신을 알린다.
+            </p>
+            <p className="text-xs sm:text-sm text-[#4c4237] leading-relaxed">
+              황태자 탄신연회까지 7일. 건국제 준비가 진행되는 가운데 가족, 저택, 재산과 평판을 파악하며 자유롭게 세계에 적응할 수 있다.
+            </p>
+          </div>
+
           {/* Quick Stat Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="p-3.5 rounded-xl border border-[#d8cab0] bg-white/60">
@@ -233,7 +348,7 @@ export function RoleChapter({ onNavigate }: RoleChapterProps) {
                 <AlertTriangle className="w-4 h-4 text-[#8f3d35]" />
                 <span>전 악녀의 행적 · PREVIOUS RECORD</span>
               </div>
-              <span className="text-xs text-[#6b5e4f]">기본 악명 10 시작</span>
+              <span className="text-xs text-[#6b5e4f]">기본 평판 10 시작</span>
             </div>
             <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
               {DEFAULT_RECORDS.map((item) => (
@@ -257,6 +372,32 @@ export function RoleChapter({ onNavigate }: RoleChapterProps) {
         </div>
       ) : (
         <div className="space-y-5 animate-page-in">
+          {/* Free Start Situation Summary */}
+          <div className="rounded-xl border-2 border-[#c9b489] bg-[#fffaf0] p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e3d7bf] pb-2.5">
+              <div>
+                <div className="text-[11px] font-code tracking-wider text-[#1e352b] font-semibold">
+                  START SITUATION · 쓰지 않은 페이지 · 자유 설정
+                </div>
+                <div className="text-xs text-[#6b5e4f] mt-0.5">
+                  기본 시점 728.01.10 · 유저노트 우선
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('prologue')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#c9b489] bg-white/80 text-xs font-semibold text-[#1e352b] hover:bg-[#f3ead7] transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>프롤로그 전문 보기</span>
+              </button>
+            </div>
+            <p className="text-sm text-[#2a241e] leading-relaxed">
+              귀족, 기사, 평민, 외국인, 기존 인물 등 원하는 성인 배역으로 시작할 수 있습니다. 빙의 여부, 원작과 그레이 인지 여부, 출신, 관계와 시작 장소도 자유롭게 설정하세요.
+            </p>
+          </div>
+
+          {/* Core Free-Play Rules */}
           <div className="rounded-xl border border-[#d8cab0] bg-white/70 p-5 sm:p-6 space-y-4">
             <h3 className="font-story text-xl font-bold text-[#2a241e]">
               THE UNWRITTEN PAGE · 자유 설정 규칙
@@ -298,6 +439,56 @@ export function RoleChapter({ onNavigate }: RoleChapterProps) {
               </button>
             </div>
           </div>
+
+          {/* Verbatim Free-Play Freedom Guide */}
+          <section className="rounded-xl border border-[#cbb794] bg-[#fbf6ea] p-5 sm:p-6 space-y-5">
+            <div className="border-b border-[#dfd2ba] pb-3">
+              <div className="text-[11px] font-code tracking-wider uppercase text-[#8a6a38] font-semibold mb-1">
+                FREE PLAY · CUSTOM CASTING
+              </div>
+              <h3 className="font-story text-xl font-bold text-[#2a241e] flex items-center gap-2">
+                <Feather className="w-4 h-4 text-[#1e352b] shrink-0" />
+                <span>이번엔 배역부터 직접 정해 보자고</span>
+              </h3>
+            </div>
+
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#2a241e] leading-relaxed">
+              {FREE_PLAY_BULLETS.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="font-code text-[11px] font-semibold text-[#8a6a38] mt-0.5 shrink-0">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            {/* First Reply Box */}
+            <div className="rounded-xl border border-[#d6c5a7] bg-[#f3ead7]/70 p-4 space-y-3">
+              <div className="text-xs font-semibold text-[#5b4326] tracking-wide">
+                첫 답변 작성법
+              </div>
+              <div className="space-y-1.5 text-xs sm:text-sm text-[#2a241e] leading-relaxed">
+                <p>
+                  첫 답변에 배역을 적어 주세요. 이름 / 신분·직업 / 나이(성인) / 외형 / 시작 날짜·장소 / 원작을 아는지 / 그레이의 목소리가 들리는지.
+                </p>
+                <p className="text-[#5b4e40]">
+                  적지 않은 항목은 기본값으로 시작합니다: 728년 1월 10일, 수도 에델하임, 원작 모름.
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-[#dfd2ba] space-y-2">
+                <div className="text-[11px] font-semibold text-[#6b5e4f]">
+                  예시
+                </div>
+                <div className="space-y-2">
+                  {FREE_PLAY_EXAMPLES.map((example) => (
+                    <ExampleCopyRow key={example} text={example} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       )}
 

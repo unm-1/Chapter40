@@ -10,6 +10,10 @@ export type ChapterId =
   | 'starts'
   | 'guide';
 
+export type GuideTab = 'status' | 'commands' | 'tips';
+
+export type CharactersTab = 'list' | 'map';
+
 export type HouseKey =
   | 'arden'
   | 'eisenhart'
@@ -38,9 +42,9 @@ export const CHAPTERS: ChapterMeta[] = [
   { id: 'grey', num: '04', title: '그레이', enTitle: 'GREY', subtitle: 'Not your hero. Not your savior.' },
   { id: 'world', num: '05', title: '세계관', enTitle: 'ETHERIA & ARDEN', subtitle: '에테리아 대륙 · 아르덴 제국 · 황력 728년' },
   { id: 'communication', num: '06', title: '통신·전서조', enTitle: 'LETTERS & WINGS', subtitle: '제국의 연락 방식 · 전서조 도감' },
-  { id: 'characters', num: '07', title: '등장인물', enTitle: 'CHARACTERS', subtitle: '가문별 인물록' },
+  { id: 'characters', num: '07', title: '등장인물', enTitle: 'CHARACTERS', subtitle: '가문별 인물록 · 인물 도감' },
   { id: 'starts', num: '08', title: '원작·시작설정', enTitle: 'THE FIRST PAGE', subtitle: '원작 소설 · 두 가지 시작 설정' },
-  { id: 'guide', num: '09', title: '플레이 가이드', enTitle: 'HOW TO READ', subtitle: '상태창 읽는 법 · 진행 모드 · 팁' },
+  { id: 'guide', num: '09', title: '플레이 가이드', enTitle: 'HOW TO READ', subtitle: '상태창 읽는 법 · 단축어 · 진행 팁' },
 ];
 
 export interface HouseInfo {
@@ -194,7 +198,7 @@ export const PRINCIPAL_CAST: PrincipalCastMember[] = [
       { label: '성격', value: 'INTJ · 1w9' },
       { label: '향기', value: '시더우드 · 베르가모트' },
     ],
-    bio: '백금빛 머리카락과 짙은 푸른 눈동자. 냉정하고 절제된 성품을 지닌 제국의 유일한 적통 후계자. 황태자의 의무에는 충실하지만, 12년간 이어진 약혼 관계에는 이미 지쳐 있다.',
+    bio: '백금빛 머리카락과 맑은 벽안. 냉정하고 절제된 성품을 지닌 제국의 유일한 적통 후계자. 황태자의 의무에는 충실하지만, 12년간 이어진 약혼 관계에는 이미 지쳐 있다.',
     tiles: [
       { title: '취미 · 특기', lines: ['독서 · 승마 · 산책', '정무 · 외교 · 검술'] },
       { title: '싫어하는 것', lines: ['아첨 · 소란 · 진한 향수', '약자를 모욕하는 행동'] },
@@ -262,7 +266,7 @@ export const PRINCIPAL_CAST: PrincipalCastMember[] = [
       { label: '성격', value: 'ESTP · 7w8' },
       { label: '전서조', value: '피코' },
     ],
-    bio: '짙은 금빛 머리와 청록색 눈. 활달하고 모험심이 강하며 현실적인 성품의 소유자. 항해와 외국어, 무역에 능하며 해외 인맥이 넓다. 라파엘과 오랜 친구 사이로 발렌티아 공작저에도 자주 드나든다.',
+    bio: '애쉬초콜릿 갈색 머리(반묶음), 청록색 눈, 귓바퀴 은링 2개. 활달하고 모험심이 강하며 현실적인 성품의 소유자. 항해와 외국어, 무역에 능하며 해외 인맥이 넓다. 라파엘과 오랜 친구 사이로 발렌티아 공작저에도 자주 드나든다.',
     tiles: [
       { title: '일상과 특기', lines: ['항해 · 해외 교역 · 외국어', '해외 체류가 잦으며 본인의 일과 일정이 있다.'] },
       { title: '오랜 인연', lines: ['라파엘의 친구', '친구를 만나러 온다는 명목으로 발렌티아에 들르곤 한다.'] },
@@ -508,6 +512,13 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AR_02.webp',
         initial: 'A',
       },
+      {
+        id: 'npc-princesses',
+        name: '황녀 3명',
+        meta: '황제의 딸 · 루시안의 자매',
+        description: '이름·외형은 이야기 속에서 처음 등장할 때 정해집니다. 자유 설정에서 배역으로 고를 수 있습니다.',
+        initial: '?',
+      },
     ],
   },
   {
@@ -544,8 +555,8 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
       {
         id: 'npc-sylvester',
         name: '실베스터',
-        meta: '62세 · 마법의',
-        description: '완고한 전문가로 대공의 진료를 담당한다.',
+        meta: '36세 · 마법의',
+        description: '은발 긴 머리 낮은 포니테일, 연청안, 외안경. 완고한 전문가로 대공의 진료를 담당한다.',
         note: '환자와 의사가 둘 다 고집불통이라니.',
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SV_01.webp',
         initial: 'S',
@@ -638,7 +649,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
       {
         id: 'npc-edwin',
         name: '에드윈 로젠베르크',
-        meta: '30세 · 황태자 수석보좌관',
+        meta: '30세 · 황태자 보좌관',
         description: '사무적이고 독설에 능하다. 황태자에게 충성한다.',
         note: '황태자보다 일정표에 먼저 허락을 받아야 할 것 같네.',
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RB_01.webp',
@@ -647,7 +658,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
       {
         id: 'npc-kyle',
         name: '카일 로젠베르크',
-        meta: '28세 · 호위기사단장 · 에드윈의 동생',
+        meta: '28세 · 동궁기사단장 · 에드윈의 동생',
         description: '직설적이고 정직한 기사.',
         note: '말보다 검이 빠를 것 같은데, 의외로 말도 직설적이야.',
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/RB_02.webp',
@@ -768,7 +779,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
 
 export const ORIGINAL_BOOKMARKS = [
   { range: '01–05', title: '화려한 제국의 일상', desc: '건국제를 준비하는 황실과 귀족들. 오랜 약혼 관계와 사교계의 평판이 이야기의 출발점이다.' },
-  { range: '06–10', title: '건국제 무도회', desc: '화려한 연회장에 제국의 귀족들이 모인다. 새로운 만남과 사교계의 시선이 교차한다.' },
+  { range: '06–10', title: '무도회', desc: '화려한 연회장에 제국의 귀족들이 모인다. 새로운 만남과 사교계의 시선이 교차한다.' },
   { range: '11–20', title: '자선과 티파티', desc: '신전의 자선 활동과 귀족들의 사교 모임. 사람들의 말과 행동이 평판에 영향을 미친다.' },
   { range: '21–30', title: '약혼과 가문의 이해관계', desc: '개인의 감정과 귀족 사회의 의무가 얽힌다. 황실과 공작가의 관계 역시 중요한 이야기의 축이다.' },
   { range: '31–39', title: '봉인된 페이지', desc: '핵심 사건과 결말은 플레이를 통해 직접 확인해 주세요.', variant: 'sealed' as const },

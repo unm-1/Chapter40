@@ -70,8 +70,8 @@ const OVERVIEW_CARDS: {
   {
     id: 'characters',
     num: '07',
-    label: '가문별 인물록',
-    sub: '제국 여덟 가문 소속 22인 전체 목록',
+    label: '등장인물',
+    sub: '가문별 인물 목록 & 상세 인물 도감(NPC)',
     icon: Shield,
   },
   {
@@ -85,7 +85,7 @@ const OVERVIEW_CARDS: {
     id: 'guide',
     num: '09',
     label: '플레이 가이드',
-    sub: '상태창 읽는 법 · 진행 모드 · 생존 팁',
+    sub: '상태창 읽는 법 · 단축어 · 진행 모드 · 생존 팁',
     icon: Gamepad2,
   },
 ];
