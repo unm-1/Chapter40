@@ -3,6 +3,7 @@ import {
   Anchor,
   ArrowRight,
   Building2,
+  CalendarDays,
   ChevronRight,
   Compass,
   Crown,
@@ -50,6 +51,21 @@ const MAGIC_AFFINITIES = [
 ];
 
 const RANKS = ['견습', '초급', '중급', '상급', '대마법사'];
+
+const ANNUAL_EVENTS = [
+  { month: '1월', title: '황태자 탄신 연회(17일)', attendees: '황실과 중앙 귀족' },
+  { month: '2월', title: '북부 대공 상경', attendees: '카이제르와 북부 측근' },
+  { month: '3월', title: '건국제', attendees: '전 귀족, 루멘 축복 미사, 기사 시합' },
+  { month: '4월', title: '사교 시즌', attendees: '살롱과 오페라, 영애·영식들' },
+  { month: '5월', title: '루멘 자선', attendees: '엘리나, 황후, 리디아' },
+  { month: '6월', title: '유리온실 정원 연회', attendees: '황녀들, 에버하르트' },
+  { month: '7월', title: '별궁 피서', attendees: '황족' },
+  { month: '8월', title: '영지 순시', attendees: '북부성, 서부 곡창' },
+  { month: '9월', title: '수확·예산 회의', attendees: '가주들과 재무대신' },
+  { month: '10월', title: '사냥대회', attendees: '기사단' },
+  { month: '11월', title: '외국 사절 · 마도구 박람회', attendees: '몽테르, 에버하르트' },
+  { month: '12월', title: '광휘제', attendees: '루멘 대성전, 전원' },
+];
 
 export function WorldChapter({ onNavigate }: WorldChapterProps) {
   const [tab, setTab] = useState<WorldTab>('atlas');
@@ -275,7 +291,7 @@ export function WorldChapter({ onNavigate }: WorldChapterProps) {
       {tab === 'arcana' && (
         <div className="space-y-5 animate-page-in">
           <p className="text-sm sm:text-base leading-relaxed text-[#2a241e]">
-            마법은 타고난 재능과 훈련, 마력 소모를 전제로 한다. 치료·통신·보호·생활 보조 및 전투에 활용되며 모든 문제를 해결할 수 있는 만능의 힘은 아니다.
+            마법은 타고난 마나 그릇과 수년의 술식 연구가 있어야 쓸 수 있다. 일반인은 마법을 쓰지 못하고, 비싼 마도구나 묘약으로만 마법을 접한다. 마법을 다루는 사람은 마법사, 기사, 신관뿐이며, 마법은 모든 문제를 해결하는 만능의 힘이 아니다.
           </p>
 
           <div className="rounded-xl border border-[#d8cab0] bg-white/70 p-5 space-y-4">
@@ -318,23 +334,41 @@ export function WorldChapter({ onNavigate }: WorldChapterProps) {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-3">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
               <div className="text-xs font-semibold text-[#6b5e4f]">마력핵 · 회로</div>
-              <div className="text-sm text-[#2a241e] mt-1">
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
                 마력과 그 흐름에 관한 신체·술식 체계
               </div>
             </div>
             <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
               <div className="text-xs font-semibold text-[#6b5e4f]">마석 · 마도구</div>
-              <div className="text-sm text-[#2a241e] mt-1">
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
                 마력을 활용하는 핵심 자원과 도구
               </div>
             </div>
             <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
               <div className="text-xs font-semibold text-[#6b5e4f]">마법관리국</div>
-              <div className="text-sm text-[#2a241e] mt-1">
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
                 제국의 마법 관련 공식 행정 기관
+              </div>
+            </div>
+            <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
+              <div className="text-xs font-semibold text-[#6b5e4f]">기사와 오러</div>
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
+                기사 대부분은 검술과 체력으로 싸운다. 기사단장급 소수만 몸과 검에 마나를 두르는 오러를 쓴다.
+              </div>
+            </div>
+            <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
+              <div className="text-xs font-semibold text-[#6b5e4f]">루멘 신관</div>
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
+                태양신 루멘의 신관은 신성력으로 치유와 축복을 돕는다. 기적을 일으키거나 저주를 풀지는 못한다.
+              </div>
+            </div>
+            <div className="p-4 rounded-xl border border-[#d8cab0] bg-white/65">
+              <div className="text-xs font-semibold text-[#6b5e4f]">마도구가 비싼 이유</div>
+              <div className="text-sm text-[#2a241e] mt-1 leading-relaxed">
+                마법사가 손으로 회로를 새겨 만들고, 마석은 쓸수록 닳는다. 그래서 마도구는 부유층의 사치품이고 가품도 흔하다.
               </div>
             </div>
           </div>
@@ -392,7 +426,10 @@ export function WorldChapter({ onNavigate }: WorldChapterProps) {
                 <span>문화와 생활 · DAILY LIFE</span>
               </div>
               <p className="text-sm text-[#2a241e] leading-relaxed">
-                무도회, 티파티, 살롱, 오페라, 사냥, 건국제와 자선 행사. 마차와 편지, 신문, 회중시계와 마력등이 있는 시대. 귀족 여성도 재산을 소유하거나 상속할 수 있습니다. 마법은 치료·통신·보호 등에 제한적으로 쓰이며 재능과 훈련이 필요합니다.
+                무도회, 티파티, 살롱, 오페라, 사냥, 건국제와 자선 행사. 마차와 편지, 신문, 회중시계가 있는 시대. 마력등 같은 마도구는 부유층의 사치품이다. 귀족 여성도 재산을 소유하거나 상속할 수 있습니다. 마법은 치료·통신·보호 등에 제한적으로 쓰이며 재능과 훈련이 필요합니다.
+              </p>
+              <p className="text-xs text-[#6b5e4f] pt-1">
+                화폐: 1금화 = 100은화 = 10,000동화. 마도구는 1~50금화.
               </p>
             </div>
 
@@ -408,6 +445,35 @@ export function WorldChapter({ onNavigate }: WorldChapterProps) {
                 루멘 신전은 혼인·장례·대관·치료·자선에 관여한다. 황권과 종교권은 구별되며 루멘 신전령이 존재한다. 북부 고신앙, 해양신앙, 정령신앙도 전해지며 실재 여부는 단정할 수 없다.
               </p>
             </div>
+          </div>
+
+          {/* Annual Events Calendar */}
+          <div className="rounded-xl border border-[#d8cab0] bg-white/70 p-5 space-y-3">
+            <div className="flex items-center gap-2 font-semibold text-sm text-[#2a241e]">
+              <CalendarDays className="w-4 h-4 text-[#9a7b46]" />
+              <span>연간 행사 달력 · ANNUAL EVENTS</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+              {ANNUAL_EVENTS.map((ev) => (
+                <div
+                  key={ev.month}
+                  className="p-3 rounded-lg bg-[#faf4e8] border border-[#e5dac3] space-y-1"
+                >
+                  <div className="font-code text-[11px] font-semibold text-[#8a6a38]">
+                    {ev.month}
+                  </div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#2a241e] leading-snug">
+                    {ev.title}
+                  </div>
+                  <div className="text-[11px] text-[#5b4e40] leading-relaxed">
+                    {ev.attendees}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-[#6b5e4f] pt-0.5">
+              행사는 해마다 한 번씩 열립니다. 참석은 신분과 관계에 따라 달라지며, 모든 인물이 매번 등장하지는 않습니다.
+            </p>
           </div>
 
           {/* Locations */}

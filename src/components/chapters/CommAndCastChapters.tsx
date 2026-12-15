@@ -252,15 +252,10 @@ const CODEX_BY_ID: Record<string, NpcCodexEntry> = Object.fromEntries(
   NPC_CODEX_GROUPS.flatMap((g) => g.members.map((m) => [m.id, m]))
 );
 
-function PrincessSilhouette({ large = false }: { large?: boolean }) {
+function PrincessSilhouette() {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#f0dfc0]/90 bg-gradient-to-b from-[#253f5e] to-[#132133]">
-      <HelpCircle className={large ? 'w-16 h-16 stroke-[1.5]' : 'w-8 h-8 stroke-[1.6]'} />
-      {large && (
-        <span className="font-code text-[11px] tracking-[0.16em] uppercase text-[#e4cfa2]/80">
-          UNWRITTEN
-        </span>
-      )}
+    <div className="w-full h-full flex items-center justify-center text-[#f0dfc0]/90 bg-gradient-to-b from-[#253f5e] to-[#132133]">
+      <HelpCircle className="w-8 h-8 stroke-[1.6]" />
     </div>
   );
 }
@@ -288,6 +283,7 @@ export function CharactersChapter({
       : HOUSE_NPCS.filter((g) => g.house === filterHouse);
 
   const openNpcModal = (groupHouse: HouseKey, npcId: string) => {
+    if (npcId === 'npc-princesses') return;
     setActiveModal({ groupHouse, npcId });
     setModalSlot(0);
   };
@@ -460,13 +456,8 @@ export function CharactersChapter({
                       }
                     };
 
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={handleCardClick}
-                        className="group w-full text-left rounded-xl border border-black/10 bg-white/80 hover:bg-white hover:border-[#9a7b46] hover:shadow-sm p-3.5 flex gap-3.5 items-start transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
-                      >
+                    const cardBody = (
+                      <>
                         <div className="w-16 sm:w-20 shrink-0 rounded-lg overflow-hidden border border-black/10">
                           <ResilientImage
                             src={primaryUrl}
@@ -509,15 +500,43 @@ export function CharactersChapter({
                                 </span>
                               )}
                             </h4>
-                            <ArrowRight className="w-3.5 h-3.5 text-[#9a7b46] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                            {!isPrincesses && (
+                              <ArrowRight className="w-3.5 h-3.5 text-[#9a7b46] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                            )}
                           </div>
                           <div className="text-[11px] text-[#6b5e4f] leading-snug">
                             {m.meta}
                           </div>
-                          <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5 line-clamp-2">
+                          <p
+                            className={`text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5 ${
+                              isPrincesses ? '' : 'line-clamp-2'
+                            }`}
+                          >
                             {m.description}
                           </p>
                         </div>
+                      </>
+                    );
+
+                    if (isPrincesses) {
+                      return (
+                        <div
+                          key={m.id}
+                          className="w-full text-left rounded-xl border border-black/10 bg-white/80 p-3.5 flex gap-3.5 items-start"
+                        >
+                          {cardBody}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={handleCardClick}
+                        className="group w-full text-left rounded-xl border border-black/10 bg-white/80 hover:bg-white hover:border-[#9a7b46] hover:shadow-sm p-3.5 flex gap-3.5 items-start transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
+                      >
+                        {cardBody}
                       </button>
                     );
                   })}
@@ -545,19 +564,18 @@ export function CharactersChapter({
             const group = HOUSE_NPCS.find((g) => g.house === activeModal.groupHouse);
             if (!group) return null;
             const house = HOUSES.find((item) => item.key === group.house)!;
-            const modalMembers = group.members.filter((m) => !m.principalId);
+            const modalMembers = group.members.filter(
+              (m) => !m.principalId && m.id !== 'npc-princesses'
+            );
             const currentIdx = modalMembers.findIndex(
               (m) => m.id === activeModal.npcId
             );
-            const npc =
-              (currentIdx >= 0 ? modalMembers[currentIdx] : null) ??
-              group.members.find((m) => m.id === activeModal.npcId);
+            const npc = currentIdx >= 0 ? modalMembers[currentIdx] : null;
             if (!npc) return null;
 
             const codex = CODEX_BY_ID[npc.id];
             const slots = getCharacterGallerySlots(npc.id, npc.image);
             const currentUrl = slots[modalSlot] || '';
-            const isPrincesses = npc.id === 'npc-princesses';
 
             const goPrevNpc = () => {
               if (modalMembers.length <= 1 || currentIdx < 0) return;
@@ -670,21 +688,17 @@ export function CharactersChapter({
                             imgClassName="object-contain"
                             className="w-full rounded-xl border border-black/15"
                             fallbackNode={
-                              isPrincesses ? (
-                                <PrincessSilhouette large />
-                              ) : (
-                                <div className="flex flex-col items-center justify-center gap-2 p-4">
-                                  <PixelCharacterSprite
-                                    characterId={npc.id}
-                                    house={group.house}
-                                    slotIndex={modalSlot}
-                                    className="w-44 h-44 drop-shadow-lg"
-                                  />
-                                  <span className="font-code text-[11px] tracking-[0.16em] text-amber-100/80 uppercase">
-                                    DOT SPRITE · 0{modalSlot + 1}
-                                  </span>
-                                </div>
-                              )
+                              <div className="flex flex-col items-center justify-center gap-2 p-4">
+                                <PixelCharacterSprite
+                                  characterId={npc.id}
+                                  house={group.house}
+                                  slotIndex={modalSlot}
+                                  className="w-44 h-44 drop-shadow-lg"
+                                />
+                                <span className="font-code text-[11px] tracking-[0.16em] text-amber-100/80 uppercase">
+                                  DOT SPRITE · 0{modalSlot + 1}
+                                </span>
+                              </div>
                             }
                           />
 
@@ -740,16 +754,12 @@ export function CharactersChapter({
                                   aspectClass="aspect-square"
                                   imgClassName="object-cover object-top"
                                   fallbackNode={
-                                    isPrincesses ? (
-                                      <PrincessSilhouette />
-                                    ) : (
-                                      <PixelCharacterSprite
-                                        characterId={npc.id}
-                                        house={group.house}
-                                        slotIndex={idx}
-                                        className="w-full h-full"
-                                      />
-                                    )
+                                    <PixelCharacterSprite
+                                      characterId={npc.id}
+                                      house={group.house}
+                                      slotIndex={idx}
+                                      className="w-full h-full"
+                                    />
                                   }
                                 />
                                 <span className="absolute bottom-0.5 right-0.5 z-20 px-1 rounded bg-black/60 text-[#fbf7ee] text-[10px] font-code">
