@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Feather,
   Gem,
-  HelpCircle,
   Info,
   Mail,
   ShieldCheck,
@@ -252,14 +251,6 @@ const CODEX_BY_ID: Record<string, NpcCodexEntry> = Object.fromEntries(
   NPC_CODEX_GROUPS.flatMap((g) => g.members.map((m) => [m.id, m]))
 );
 
-function PrincessSilhouette() {
-  return (
-    <div className="w-full h-full flex items-center justify-center text-[#f0dfc0]/90 bg-gradient-to-b from-[#253f5e] to-[#132133]">
-      <HelpCircle className="w-8 h-8 stroke-[1.6]" />
-    </div>
-  );
-}
-
 export function CharactersChapter({
   activeTab,
   onSelectTab,
@@ -283,7 +274,6 @@ export function CharactersChapter({
       : HOUSE_NPCS.filter((g) => g.house === filterHouse);
 
   const openNpcModal = (groupHouse: HouseKey, npcId: string) => {
-    if (npcId === 'npc-princesses') return;
     setActiveModal({ groupHouse, npcId });
     setModalSlot(0);
   };
@@ -446,7 +436,6 @@ export function CharactersChapter({
                   {group.members.map((m) => {
                     const slots = getCharacterGallerySlots(m.id, m.image);
                     const primaryUrl = slots[0] || '';
-                    const isPrincesses = m.id === 'npc-princesses';
 
                     const handleCardClick = () => {
                       if (m.principalId) {
@@ -456,8 +445,13 @@ export function CharactersChapter({
                       }
                     };
 
-                    const cardBody = (
-                      <>
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={handleCardClick}
+                        className="group w-full text-left rounded-xl border border-black/10 bg-white/80 hover:bg-white hover:border-[#9a7b46] hover:shadow-sm p-3.5 flex gap-3.5 items-start transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
+                      >
                         <div className="w-16 sm:w-20 shrink-0 rounded-lg overflow-hidden border border-black/10">
                           <ResilientImage
                             src={primaryUrl}
@@ -469,16 +463,12 @@ export function CharactersChapter({
                             aspectClass="aspect-square"
                             imgClassName="object-cover object-top"
                             fallbackNode={
-                              isPrincesses ? (
-                                <PrincessSilhouette />
-                              ) : (
-                                <PixelCharacterSprite
-                                  characterId={m.id}
-                                  house={group.house}
-                                  slotIndex={0}
-                                  className="w-14 h-14 sm:w-18 sm:h-18"
-                                />
-                              )
+                              <PixelCharacterSprite
+                                characterId={m.id}
+                                house={group.house}
+                                slotIndex={0}
+                                className="w-14 h-14 sm:w-18 sm:h-18"
+                              />
                             }
                           />
                         </div>
@@ -500,43 +490,15 @@ export function CharactersChapter({
                                 </span>
                               )}
                             </h4>
-                            {!isPrincesses && (
-                              <ArrowRight className="w-3.5 h-3.5 text-[#9a7b46] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
-                            )}
+                            <ArrowRight className="w-3.5 h-3.5 text-[#9a7b46] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
                           </div>
                           <div className="text-[11px] text-[#6b5e4f] leading-snug">
                             {m.meta}
                           </div>
-                          <p
-                            className={`text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5 ${
-                              isPrincesses ? '' : 'line-clamp-2'
-                            }`}
-                          >
+                          <p className="text-xs sm:text-sm text-[#2a241e] leading-relaxed pt-0.5 line-clamp-2">
                             {m.description}
                           </p>
                         </div>
-                      </>
-                    );
-
-                    if (isPrincesses) {
-                      return (
-                        <div
-                          key={m.id}
-                          className="w-full text-left rounded-xl border border-black/10 bg-white/80 p-3.5 flex gap-3.5 items-start"
-                        >
-                          {cardBody}
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={handleCardClick}
-                        className="group w-full text-left rounded-xl border border-black/10 bg-white/80 hover:bg-white hover:border-[#9a7b46] hover:shadow-sm p-3.5 flex gap-3.5 items-start transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#9a7b46]"
-                      >
-                        {cardBody}
                       </button>
                     );
                   })}
@@ -564,9 +526,7 @@ export function CharactersChapter({
             const group = HOUSE_NPCS.find((g) => g.house === activeModal.groupHouse);
             if (!group) return null;
             const house = HOUSES.find((item) => item.key === group.house)!;
-            const modalMembers = group.members.filter(
-              (m) => !m.principalId && m.id !== 'npc-princesses'
-            );
+            const modalMembers = group.members.filter((m) => !m.principalId);
             const currentIdx = modalMembers.findIndex(
               (m) => m.id === activeModal.npcId
             );

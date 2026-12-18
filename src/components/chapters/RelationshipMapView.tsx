@@ -96,7 +96,7 @@ const HOUSE_ZONES: HouseZone[] = [
 const NODE_LAYOUTS: NodeLayout[] = [
   // 북부 아이젠하르트 (카이제르를 안쪽 우하단 중심으로 배치)
   { id: 'npc-sylvester', shortName: '실베스터', x: 92, y: 126 },
-  { id: 'npc-helena', shortName: '헬레나', x: 206, y: 112 },
+  { id: 'npc-helena', shortName: '헬레나', x: 206, y: 134 },
   { id: 'npc-dietrich', shortName: '디트리히', x: 324, y: 128 },
   { id: 'npc-abel', shortName: '아벨', x: 92, y: 274 },
   { id: 'npc-gabriel', shortName: '가브리엘', x: 200, y: 296 },
@@ -111,10 +111,9 @@ const NODE_LAYOUTS: NodeLayout[] = [
   { id: 'npc-kyle', shortName: '카일', x: 522, y: 324 },
   { id: 'npc-edwin', shortName: '에드윈', x: 718, y: 324 },
 
-  // 에버하르트
+  // 에버하르트 (알브레히트 · 클라우스)
   { id: 'npc-albrecht', shortName: '알브레히트', x: 1034, y: 124 },
-  { id: 'npc-klaus', shortName: '클라우스', x: 938, y: 278 },
-  { id: 'npc-lydia', shortName: '리디아', x: 1128, y: 266 },
+  { id: 'npc-klaus', shortName: '클라우스', x: 1010, y: 276 },
 
   // 발렌티아 (세레나를 안쪽 우상단 중심으로 배치)
   { id: 'npc-cassian', shortName: '카시안', x: 102, y: 562 },
@@ -129,10 +128,9 @@ const NODE_LAYOUTS: NodeLayout[] = [
   { id: 'npc-cecilia', shortName: '세실리아', x: 530, y: 726 },
   { id: 'npc-oscar', shortName: '오스카', x: 714, y: 742 },
 
-  // 몽테르
-  { id: 'npc-leon', shortName: '레온', x: 930, y: 576 },
-  { id: 'npc-vivian', shortName: '비비안', x: 944, y: 746 },
-  { id: 'npc-cedric', shortName: '세드릭', x: 1122, y: 668 },
+  // 몽테르 (세드릭 · 레온)
+  { id: 'npc-leon', shortName: '레온', x: 960, y: 580 },
+  { id: 'npc-cedric', shortName: '세드릭', x: 1110, y: 716 },
 ];
 
 // Gentle per-edge curve offsets so long cross-map edges arc cleanly around nodes
@@ -141,6 +139,8 @@ const EDGE_CURVE_OVERRIDES: Record<string, number> = {
   'rel-adelaide-violetta': -75,
   'rel-cedric-cassian': 135,
   'rel-albrecht-oscar': 95,
+  'rel-albrecht-sylvester': 215,
+  'rel-sylvester-klaus': -335,
   'rel-klaus-kaiser': -70,
   'rel-lucian-serena': -32,
   'rel-lucian-elina': 36,
@@ -158,7 +158,6 @@ const EDGE_CURVE_OVERRIDES: Record<string, number> = {
   'rel-adelaide-kyle': -24,
   'rel-lucian-kaiser': -26,
   'rel-cecilia-serena': -20,
-  'rel-vivian-cecilia': 24,
   'rel-cedric-oscar': 24,
   'rel-kaiser-sylvester': -22,
   'rel-kaiser-helena': -18,
@@ -277,12 +276,11 @@ export function RelationshipMapView({
     initialZoom: 1,
   });
 
-  // Build lookup of all 26 graph characters (excluding npc-princesses)
+  // Build lookup of all 26 graph characters
   const { nodes, nodesById } = useMemo(() => {
     const npcLookup: Record<string, { npc: NpcEntry; house: HouseKey }> = {};
     for (const group of HOUSE_NPCS) {
       for (const m of group.members) {
-        if (m.id === 'npc-princesses') continue;
         npcLookup[m.id] = { npc: m, house: group.house };
       }
     }
@@ -714,13 +712,10 @@ export function RelationshipMapView({
             >
               {HOUSE_NPCS.map((group) => {
                 const house = HOUSES.find((h) => h.key === group.house)!;
-                const validMembers = group.members.filter(
-                  (m) => m.id !== 'npc-princesses'
-                );
-                if (validMembers.length === 0) return null;
+                if (group.members.length === 0) return null;
                 return (
                   <optgroup key={group.house} label={house.name}>
-                    {validMembers.map((m) => (
+                    {group.members.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name} {m.principalId ? '✦' : ''}
                       </option>
@@ -1293,7 +1288,9 @@ export function RelationshipMapView({
         {/* Always-Visible Legend Below Map */}
         <div className="rounded-xl border border-[#d8cab0] bg-white/80 px-4 py-3 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7a6544]">
-            <span className="font-semibold">관계선 범례 · LEGEND</span>
+            <span className="font-semibold">
+              관계선 범례 · LEGEND (총 {CHARACTER_RELATIONS.length}개)
+            </span>
             <span>✦ 표시는 주역 5인 (클릭 후 상세 프로필로 이동 가능)</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">

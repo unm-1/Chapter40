@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookCoverEntrance } from './components/BookCoverEntrance';
 import { MusicPlayerDock } from './components/MusicPlayerDock';
 import { StorybookSpread } from './components/StorybookSpread';
@@ -120,6 +120,7 @@ export default function App() {
   const [selectedCast, setSelectedCast] = useState<CastId>(initial.cast);
   const [guideTab, setGuideTab] = useState<GuideTab>(initial.guideTab);
   const [charactersTab, setCharactersTab] = useState<CharactersTab>(initial.charactersTab);
+  const autoPlayTriggerRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (initial.redirectHash) {
@@ -151,6 +152,9 @@ export default function App() {
   }, [syncFromHash]);
 
   const openChapter = (chapter: ChapterId, cast?: CastId) => {
+    if (!isBookOpen) {
+      autoPlayTriggerRef.current?.();
+    }
     setIsBookOpen(true);
     setActiveChapter(chapter);
     if (cast) {
@@ -195,6 +199,7 @@ export default function App() {
         isBookOpen={isBookOpen}
         onGoCover={closeBook}
         onOpenBook={() => openChapter('overview')}
+        autoPlayTriggerRef={autoPlayTriggerRef}
       />
 
       {isBookOpen ? (
@@ -210,7 +215,10 @@ export default function App() {
           onCloseBook={closeBook}
         />
       ) : (
-        <BookCoverEntrance onOpenChapter={openChapter} />
+        <BookCoverEntrance
+          onOpenChapter={openChapter}
+          onBeforeOpen={() => autoPlayTriggerRef.current?.()}
+        />
       )}
     </div>
   );

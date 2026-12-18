@@ -88,16 +88,6 @@ const CHAR_SPRITES: Record<string, CharSpriteStyle> = {
     outfitTrim: '#f2d99b',
     prop: 'crown',
   },
-  'npc-princesses': {
-    hair: '#eedcb4',
-    hairShade: '#c4ad7c',
-    longHair: true,
-    eye: '#3b689c',
-    skin: '#fbe7da',
-    outfit: '#2d4d73',
-    outfitTrim: '#f2d99b',
-    prop: 'crown',
-  },
   'npc-dietrich': {
     hair: '#4f5866',
     hairShade: '#313742',
@@ -251,16 +241,6 @@ const CHAR_SPRITES: Record<string, CharSpriteStyle> = {
     glasses: true,
     prop: 'gem',
   },
-  'npc-lydia': {
-    hair: '#7a5299',
-    hairShade: '#51326b',
-    longHair: true,
-    eye: '#9362bd',
-    skin: '#fae6dc',
-    outfit: '#5a4378',
-    outfitTrim: '#e6e4f5',
-    prop: 'gem',
-  },
   'npc-cedric': {
     hair: '#a67d41',
     hairShade: '#755324',
@@ -270,16 +250,6 @@ const CHAR_SPRITES: Record<string, CharSpriteStyle> = {
     outfitTrim: '#c8a354',
     beard: true,
     prop: 'compass',
-  },
-  'npc-vivian': {
-    hair: '#d9ab5b',
-    hairShade: '#a87c32',
-    longHair: true,
-    eye: '#2a8c84',
-    skin: '#fae5d6',
-    outfit: '#203b58',
-    outfitTrim: '#f0cf84',
-    prop: 'tea',
   },
 };
 

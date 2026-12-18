@@ -299,16 +299,16 @@ export function CommandGuideSection({ onNavigate }: CommandGuideSectionProps) {
             <OutputBox
               label="초대장"
               content={`❦ 겨울의 실내 음악회 ❦
-주최 │ 비비안 몽테르
+주최 │ 세드릭 몽테르
 일시 │ 728.01.22 / 18:00
 장소 │ 몽테르 수도 별저
 복장 │ 이브닝드레스·정장
-참석 │ 레온, 리디아, 초청 귀족
+참석 │ 레온, 초청 귀족
 
 바다 건너온 선율을 함께 감상하는
 뜻깊은 저녁에 귀하를 초대합니다.
 
-             비비안 몽테르`}
+             세드릭 몽테르`}
             />
             <OutputBox
               label="초대장"

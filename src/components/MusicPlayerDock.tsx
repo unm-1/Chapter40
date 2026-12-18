@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -22,6 +22,7 @@ interface MusicPlayerDockProps {
   isBookOpen: boolean;
   onGoCover: () => void;
   onOpenBook: () => void;
+  autoPlayTriggerRef?: MutableRefObject<(() => void) | null>;
 }
 
 type RepeatMode = 'off' | 'one' | 'all';
@@ -53,9 +54,11 @@ export function MusicPlayerDock({
   isBookOpen,
   onGoCover,
   onOpenBook,
+  autoPlayTriggerRef,
 }: MusicPlayerDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeLyricRef = useRef<HTMLButtonElement | null>(null);
+  const prevBookOpenRef = useRef<boolean>(isBookOpen);
 
   const [trackIndex, setTrackIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -83,6 +86,31 @@ export function MusicPlayerDock({
       activeLyricRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }, [currentLyricIdx, showFullLyrics, drawerOpen]);
+
+  useEffect(() => {
+    if (!autoPlayTriggerRef) return;
+    autoPlayTriggerRef.current = () => {
+      const audio = audioRef.current;
+      if (audio && audio.paused) {
+        setStatusMsg('');
+        audio.play().catch(() => {});
+      }
+    };
+    return () => {
+      autoPlayTriggerRef.current = null;
+    };
+  }, [autoPlayTriggerRef]);
+
+  useEffect(() => {
+    if (isBookOpen && !prevBookOpenRef.current) {
+      const audio = audioRef.current;
+      if (audio && audio.paused) {
+        setStatusMsg('');
+        audio.play().catch(() => {});
+      }
+    }
+    prevBookOpenRef.current = isBookOpen;
+  }, [isBookOpen]);
 
   const selectTrack = (idx: number, autoPlay = playing) => {
     const audio = audioRef.current;
@@ -186,7 +214,14 @@ export function MusicPlayerDock({
         {/* Zone 1: Brand Title */}
         <button
           type="button"
-          onClick={isBookOpen ? onGoCover : onOpenBook}
+          onClick={() => {
+            if (isBookOpen) {
+              onGoCover();
+            } else {
+              autoPlayTriggerRef?.current?.();
+              onOpenBook();
+            }
+          }}
           className="flex items-center gap-1.5 sm:gap-2 text-left min-w-0 flex-1 sm:flex-initial group cursor-pointer"
           title={isBookOpen ? '표지로 돌아가기' : '책 펼치기'}
         >
@@ -275,7 +310,10 @@ export function MusicPlayerDock({
           ) : (
             <button
               type="button"
-              onClick={onOpenBook}
+              onClick={() => {
+                autoPlayTriggerRef?.current?.();
+                onOpenBook();
+              }}
               className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-md bg-[#8f3d35] text-[#fdf7ee] hover:bg-[#a3483f] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               책 펼치기

@@ -4,13 +4,18 @@ import type { ChapterId } from '../data/lore';
 
 interface BookCoverEntranceProps {
   onOpenChapter: (chapter: ChapterId) => void;
+  onBeforeOpen?: () => void;
 }
 
-export function BookCoverEntrance({ onOpenChapter }: BookCoverEntranceProps) {
+export function BookCoverEntrance({
+  onOpenChapter,
+  onBeforeOpen,
+}: BookCoverEntranceProps) {
   const [isOpening, setIsOpening] = useState(false);
 
   const handleOpen = () => {
     if (isOpening) return;
+    onBeforeOpen?.();
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;

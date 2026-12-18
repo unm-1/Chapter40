@@ -326,7 +326,7 @@ export const CHARACTER_RELATIONS: CharacterRelation[] = [
     source: 'npc-kaiser',
     target: 'npc-sylvester',
     type: 'loyal',
-    desc: '주치 마법의. 서로 신뢰',
+    desc: '주치 마법의. 마법 쪽에서 유일하게 신뢰',
   },
   {
     id: 'rel-kaiser-helena',
@@ -410,20 +410,6 @@ export const CHARACTER_RELATIONS: CharacterRelation[] = [
     desc: '부자',
   },
   {
-    id: 'rel-cedric-vivian',
-    source: 'npc-cedric',
-    target: 'npc-vivian',
-    type: 'family',
-    desc: '부녀',
-  },
-  {
-    id: 'rel-leon-vivian',
-    source: 'npc-leon',
-    target: 'npc-vivian',
-    type: 'family',
-    desc: '남매. 동생이 오빠를 놀림',
-  },
-  {
     id: 'rel-raphael-leon',
     source: 'npc-raphael',
     target: 'npc-leon',
@@ -444,21 +430,21 @@ export const CHARACTER_RELATIONS: CharacterRelation[] = [
     type: 'rival',
     desc: '이권 경쟁',
   },
-  {
-    id: 'rel-vivian-cecilia',
-    source: 'npc-vivian',
-    target: 'npc-cecilia',
-    type: 'rival',
-    desc: '사교계 앙숙',
-  },
 
   // 에버하르트
   {
-    id: 'rel-klaus-lydia',
-    source: 'npc-klaus',
-    target: 'npc-lydia',
+    id: 'rel-albrecht-sylvester',
+    source: 'npc-albrecht',
+    target: 'npc-sylvester',
     type: 'family',
-    desc: '남매',
+    desc: '부자. 장남은 북부에 살며 가끔 교류',
+  },
+  {
+    id: 'rel-sylvester-klaus',
+    source: 'npc-sylvester',
+    target: 'npc-klaus',
+    type: 'family',
+    desc: '형제. 형은 대공 일을 말하지 않음',
   },
   {
     id: 'rel-albrecht-oscar',
