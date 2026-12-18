@@ -457,6 +457,7 @@ export const BIRDS: BirdInfo[] = [
     tag: '겁쟁이',
     description: '덩치 큰 새를 무서워하고 겁이 많다. 위협을 느끼면 레온의 뒤에 숨거나 어깨 뒤로 몸을 피한다. 주인의 모험심과는 정반대의 성격.',
     note: '주인은 바다도 건너는데, 이쪽은 매 한 마리 때문에 항로를 바꾸네.',
+    image: 'https://raw.githubusercontent.com/unm-1/l/refs/heads/main/P_P.webp',
     initial: '피',
   },
 ];
