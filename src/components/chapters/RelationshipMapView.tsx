@@ -94,12 +94,12 @@ const HOUSE_ZONES: HouseZone[] = [
 ];
 
 const NODE_LAYOUTS: NodeLayout[] = [
-  // 북부 아이젠하르트 (카이제르를 안쪽 우하단 중심으로 배치)
-  { id: 'npc-sylvester', shortName: '실베스터', x: 92, y: 126 },
-  { id: 'npc-helena', shortName: '헬레나', x: 206, y: 134 },
-  { id: 'npc-dietrich', shortName: '디트리히', x: 324, y: 128 },
-  { id: 'npc-abel', shortName: '아벨', x: 92, y: 274 },
-  { id: 'npc-gabriel', shortName: '가브리엘', x: 200, y: 296 },
+  // 북부 아이젠하르트 (실베스터는 에버하르트 쪽 우측 가장자리에 배치)
+  { id: 'npc-helena', shortName: '헬레나', x: 88, y: 120 },
+  { id: 'npc-dietrich', shortName: '디트리히', x: 198, y: 128 },
+  { id: 'npc-sylvester', shortName: '실베스터 에버하르트', x: 318, y: 112 },
+  { id: 'npc-abel', shortName: '아벨', x: 88, y: 280 },
+  { id: 'npc-gabriel', shortName: '가브리엘', x: 198, y: 296 },
   { id: 'npc-kaiser', shortName: '카이제르', x: 322, y: 286 },
 
   // 황실 (루시안을 아래쪽 중심으로 배치)
@@ -139,9 +139,9 @@ const EDGE_CURVE_OVERRIDES: Record<string, number> = {
   'rel-adelaide-violetta': -75,
   'rel-cedric-cassian': 135,
   'rel-albrecht-oscar': 95,
-  'rel-albrecht-sylvester': 215,
-  'rel-sylvester-klaus': -335,
-  'rel-klaus-kaiser': -70,
+  'rel-albrecht-sylvester': 195,
+  'rel-sylvester-klaus': -260,
+  'rel-klaus-kaiser': -250,
   'rel-lucian-serena': -32,
   'rel-lucian-elina': 36,
   'rel-kaiser-elina': 28,
@@ -159,7 +159,7 @@ const EDGE_CURVE_OVERRIDES: Record<string, number> = {
   'rel-lucian-kaiser': -26,
   'rel-cecilia-serena': -20,
   'rel-cedric-oscar': 24,
-  'rel-kaiser-sylvester': -22,
+  'rel-kaiser-sylvester': -18,
   'rel-kaiser-helena': -18,
   'rel-kaiser-abel': 24,
   'rel-cassian-raphael': 22,
@@ -276,12 +276,14 @@ export function RelationshipMapView({
     initialZoom: 1,
   });
 
-  // Build lookup of all 26 graph characters
+  // Build lookup of all 26 graph characters (preserve first house membership for shared characters)
   const { nodes, nodesById } = useMemo(() => {
     const npcLookup: Record<string, { npc: NpcEntry; house: HouseKey }> = {};
     for (const group of HOUSE_NPCS) {
       for (const m of group.members) {
-        npcLookup[m.id] = { npc: m, house: group.house };
+        if (!npcLookup[m.id]) {
+          npcLookup[m.id] = { npc: m, house: group.house };
+        }
       }
     }
 
@@ -716,7 +718,7 @@ export function RelationshipMapView({
                 return (
                   <optgroup key={group.house} label={house.name}>
                     {group.members.map((m) => (
-                      <option key={m.id} value={m.id}>
+                      <option key={`${group.house}-${m.id}`} value={m.id}>
                         {m.name} {m.principalId ? '✦' : ''}
                       </option>
                     ))}
@@ -1080,6 +1082,25 @@ export function RelationshipMapView({
                           >
                             ✦
                           </text>
+                        </g>
+                      )}
+
+                      {/* Dual-House Crest Badge (에버하르트 후작가 출신 표시) */}
+                      {node.id === 'npc-sylvester' && (
+                        <g transform={`translate(${node.x + r - 6}, ${node.y - r - 6})`}>
+                          <title>에버하르트 후작가 장남 · 북부대공가 소속</title>
+                          <circle
+                            cx={11}
+                            cy={13}
+                            r={12}
+                            fill="#faf4e8"
+                            stroke="#4c3865"
+                            strokeWidth={1.2}
+                            opacity={0.96}
+                          />
+                          <svg x={2.5} y={2} width={17} height={21} viewBox="0 0 17 21">
+                            <HeraldicCrest house="eberhardt" className="w-full h-full" />
+                          </svg>
                         </g>
                       )}
 

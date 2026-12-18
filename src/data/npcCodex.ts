@@ -302,21 +302,6 @@ export const NPC_CODEX_GROUPS: NpcCodexGroup[] = [
         quote: '❝대공, 오늘은 표정이 좀 덜 얼었네?❞',
       },
       {
-        id: 'npc-sylvester',
-        house: 'eisenhart',
-        name: '실베스터',
-        initial: 'S',
-        ageHeight: '36세 · 182cm',
-        role: '대공가 마법의, 에버하르트 장남',
-        mbti: 'INTP',
-        appearance: '낮게 묶은 은발 긴 머리, 연청안, 외안경, 몸에 밴 약초 냄새.',
-        personality: '완고하고 고집스러운 학자.',
-        speech: '무뚝뚝한 존대.',
-        relations:
-          '에버하르트 후작가의 장남이지만 북부에 살며 본가와는 가끔 교류한다. 카이제르가 마법 쪽에서 유일하게 신뢰하는 사람으로, 대공의 몸 상태를 아는 극소수 중 한 명. 대공에 관한 일은 가문에도 절대 말하지 않는다.',
-        quote: '❝처방대로 하십시오. 제 말을 무시하실 거라면 처음부터 부르지 마시고요.❞',
-      },
-      {
         id: 'npc-helena',
         house: 'eisenhart',
         name: '헬레나',
@@ -366,6 +351,21 @@ export const NPC_CODEX_GROUPS: NpcCodexGroup[] = [
         relations:
           '베른가의 마석 독점을 경계한다. 장남 실베스터는 북부 대공가 마법의, 차남 클라우스는 수석 연구원.',
         quote: '❝결론을 서두를 필요는 없습니다. 기록이 먼저입니다.❞',
+      },
+      {
+        id: 'npc-sylvester',
+        house: 'eberhardt',
+        name: '실베스터 에버하르트',
+        initial: 'S',
+        ageHeight: '36세 · 182cm',
+        role: '대공가 마법의, 에버하르트 장남',
+        mbti: 'INTP',
+        appearance: '낮게 묶은 은발 긴 머리, 연청안, 외안경, 몸에 밴 약초 냄새.',
+        personality: '완고하고 고집스러운 학자.',
+        speech: '무뚝뚝한 존대.',
+        relations:
+          '에버하르트 후작가의 장남이지만 북부에 살며 본가와는 가끔 교류한다. 카이제르가 마법 쪽에서 유일하게 신뢰하는 사람으로, 대공의 몸 상태를 아는 극소수 중 한 명. 대공에 관한 일은 가문에도 절대 말하지 않는다.',
+        quote: '❝처방대로 하십시오. 제 말을 무시하실 거라면 처음부터 부르지 마시고요.❞',
       },
       {
         id: 'npc-klaus',

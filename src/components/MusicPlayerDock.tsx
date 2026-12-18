@@ -66,7 +66,7 @@ export function MusicPlayerDock({
   const [duration, setDuration] = useState<number | null>(TRACKS[0].duration);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showFullLyrics, setShowFullLyrics] = useState(false);
-  const [repeatMode, setRepeatMode] = useState<RepeatMode>('off');
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>('all');
   const [muted, setMuted] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 

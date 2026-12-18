@@ -479,6 +479,16 @@ export interface HouseNpcGroup {
   members: NpcEntry[];
 }
 
+const SYLVESTER_NPC_ENTRY: NpcEntry = {
+  id: 'npc-sylvester',
+  name: '실베스터 에버하르트',
+  meta: '36세 · 대공가 마법의 · 에버하르트 장남',
+  description: '은발 긴 머리 낮은 포니테일, 연청안, 외안경. 완고한 전문가로 대공의 진료를 담당한다.',
+  note: '환자와 의사가 둘 다 고집불통이라니.',
+  image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SV_01.webp',
+  initial: 'S',
+};
+
 export const HOUSE_NPCS: HouseNpcGroup[] = [
   {
     house: 'arden',
@@ -545,15 +555,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/GC_01.webp',
         initial: 'G',
       },
-      {
-        id: 'npc-sylvester',
-        name: '실베스터',
-        meta: '36세 · 대공가 마법의 · 에버하르트 장남',
-        description: '은발 긴 머리 낮은 포니테일, 연청안, 외안경. 완고한 전문가로 대공의 진료를 담당한다.',
-        note: '환자와 의사가 둘 다 고집불통이라니.',
-        image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SV_01.webp',
-        initial: 'S',
-      },
+      SYLVESTER_NPC_ENTRY,
       {
         id: 'npc-helena',
         name: '헬레나',
@@ -714,6 +716,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/AE_01.webp',
         initial: 'A',
       },
+      SYLVESTER_NPC_ENTRY,
       {
         id: 'npc-klaus',
         name: '클라우스 에버하르트',

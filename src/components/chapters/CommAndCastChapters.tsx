@@ -264,7 +264,7 @@ export function CharactersChapter({
   const [modalSlot, setModalSlot] = useState(0);
 
   const totalCount = useMemo(
-    () => HOUSE_NPCS.reduce((sum, g) => sum + g.members.length, 0),
+    () => new Set(HOUSE_NPCS.flatMap((g) => g.members.map((m) => m.id))).size,
     []
   );
 
