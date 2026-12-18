@@ -196,7 +196,7 @@ export function CommunicationChapter() {
                   sublabel="AVIAN PORTRAIT"
                   primaryColor={h.primaryColor}
                   accentColor={h.accentColor}
-                  aspectClass="aspect-[4/3]"
+                  aspectClass="aspect-square"
                   imgClassName="object-contain p-1"
                   className="rounded-lg border border-black/10 bg-[#faf4e8]"
                 />
