@@ -79,7 +79,7 @@ export function getCharacterGallerySlots(
 
 export const SLOT_CAPTIONS = [
   '초상 I · 기본',
-  '초상 II · 일상',
-  '초상 III · 연회',
-  '초상 IV · 특별',
+  '초상 II · 연회',
+  '초상 III · 휴식',
+  '초상 IV · 일상',
 ];

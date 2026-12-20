@@ -588,6 +588,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
         name: '세레나 발렌티아',
         meta: '24세 · 공녀 · 자유 설정에서 독립 NPC',
         description: '원작의 악녀. 기본 악녀 빙의에서는 플레이어가 이 배역을 맡는다.',
+        image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SR_01.webp',
         initial: 'S',
         principalId: 'serena',
       },
