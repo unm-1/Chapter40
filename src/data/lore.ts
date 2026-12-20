@@ -327,6 +327,7 @@ export const PRINCIPAL_CAST: PrincipalCastMember[] = [
     koName: '세레나 발렌티아',
     roleTitle: '원작 악녀',
     tagline: '황태자의 약혼녀 · 원작의 악녀',
+    image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/SR_01.webp',
     initial: 'S',
     facts: [
       { label: '출생', value: '704년' },
