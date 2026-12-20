@@ -561,7 +561,7 @@ export const HOUSE_NPCS: HouseNpcGroup[] = [
       {
         id: 'npc-helena',
         name: '헬레나',
-        meta: '54세 · 시녀장',
+        meta: '44세 · 시녀장',
         description: '엄격하고 모성적이며 저택의 생활을 관리한다.',
         note: '북부에서 제일 무서운 건 훈련장이 아닐 수도 있어.',
         image: 'https://raw.githubusercontent.com/unm-1/GR_I/refs/heads/main/HN_01.webp',
